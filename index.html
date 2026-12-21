@@ -1,0 +1,3297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakCraft — AI 情境式英語口說教練</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-soft: #F3ECE1;
+      --surface: #FFFFFF;
+      --surface-muted: #F8F5F0;
+      --primary: #1F4E5F;
+      --primary-hover: #173C4A;
+      --primary-light: #E8F1F4;
+      --accent: #D97757;
+      --accent-hover: #C26142;
+      --accent-light: #FDF0EB;
+      --sage: #4D7C6B;
+      --sage-light: #EBF4F0;
+      --amber: #C98A2C;
+      --amber-light: #FEF6E6;
+      --danger: #C24141;
+      --danger-light: #FDECEC;
+      --text: #1F2933;
+      --text-muted: #5A6772;
+      --border: #E6DDD0;
+      --shadow-sm: 0 2px 8px rgba(31, 78, 95, 0.06);
+      --shadow-md: 0 8px 24px rgba(31, 78, 95, 0.09);
+      --shadow-lg: 0 16px 40px rgba(31, 78, 95, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* ===== Header ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 246, 240, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--sage));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .brand-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-pill:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    .mode-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+
+    .mode-pill.live {
+      background: var(--sage-light);
+      border-color: rgba(77, 124, 107, 0.35);
+      color: #245242;
+    }
+
+    .mode-pill.live .mode-dot {
+      background: var(--sage);
+      box-shadow: 0 0 0 3px rgba(77, 124, 107, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: var(--surface);
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+    .btn-outline { border-color: var(--border); background: var(--surface); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-sage { background: var(--sage); color: #fff; }
+    .btn-sage:hover:not(:disabled) { background: #3D6657; transform: translateY(-1px); }
+    .btn-soft { background: var(--bg-soft); color: var(--text); }
+    .btn-soft:hover:not(:disabled) { background: #E8DEC9; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+
+    .badge-count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    /* ===== Main Container ===== */
+    .container { max-width: 1260px; margin: 0 auto; padding: 26px 20px 56px; }
+    .hidden { display: none !important; }
+
+    /* ===== Home View ===== */
+    .hero {
+      background: linear-gradient(135deg, #1F4E5F 0%, #2C6770 60%, #4D7C6B 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 34px 36px 30px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 26px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 119, 87, 0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 { font-size: clamp(24px, 3.1vw, 33px); font-weight: 800; line-height: 1.25; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .hero p { color: rgba(255, 255, 255, 0.88); font-size: 14.5px; max-width: 590px; margin-bottom: 20px; }
+    .hero-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 16px 12px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .stat-num { font-size: 25px; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+    .stat-label { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 { font-size: 21px; font-weight: 800; color: var(--primary); }
+    .section-header p { font-size: 14px; color: var(--text-muted); }
+
+    /* Scenario Grid */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .scenario-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .scenario-card.featured {
+      border: 2px solid var(--accent);
+      background: linear-gradient(180deg, #FFFDFB 0%, #FFFFFF 100%);
+    }
+
+    .scenario-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+
+    .scenario-img-wrap { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-soft); }
+    .scenario-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; display: block; }
+    .scenario-card:hover .scenario-img-wrap img { transform: scale(1.04); }
+
+    .level-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(31, 78, 95, 0.9);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .level-tag.accent { background: rgba(217, 119, 87, 0.94); }
+
+    .category-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.93);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .scenario-body { padding: 17px 18px 15px; display: flex; flex-direction: column; flex: 1; }
+    .scenario-title { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .scenario-en { font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+    .scenario-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; flex: 1; }
+
+    .scenario-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--bg-soft);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .feature-strip {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .feature-item h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+    .feature-item p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ===== Practice Studio View ===== */
+    .studio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .studio-bar-left, .studio-bar-right, .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Free Talk Topic Bar */
+    .freetalk-bar {
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #FDF6F2, #FFFFFF);
+      border: 1.5px solid rgba(217, 119, 87, 0.35);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .freetalk-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .freetalk-input-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .freetalk-input-row input:focus { border-color: var(--accent); }
+
+    .topic-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .topic-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 119, 87, 0.3);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .topic-chip:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-hover); }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 0.98fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    /* Scene Mini Banner */
+    .scene-banner {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 15px;
+      padding: 13px 16px;
+      background: linear-gradient(90deg, var(--surface-muted), #fff);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .scene-banner img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .scene-meta h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .turn-pill {
+      font-size: 11.5px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .mission-list { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .mission-chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-muted);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mission-chip.done { background: var(--sage-light); color: #245242; }
+
+    /* Chat Area */
+    .chat-box {
+      height: 395px;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #FCFBF8;
+    }
+
+    .msg { max-width: 88%; display: flex; flex-direction: column; gap: 5px; animation: fadeUp 0.22s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.ai { align-self: flex-start; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg-sender { font-size: 11.5px; font-weight: 700; color: var(--text-muted); padding: 0 4px; }
+    .msg-bubble { padding: 13px 16px; border-radius: 16px; font-size: 14.5px; line-height: 1.55; }
+
+    .msg.ai .msg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--primary);
+      color: #fff;
+      border-top-right-radius: 4px;
+      cursor: pointer;
+    }
+
+    .msg.user .msg-bubble.selected { box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.48); }
+
+    .msg-zh {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .msg-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+    .mini-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .meta-tag {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .inline-alert {
+      margin: 0 16px 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-alert.error { background: var(--danger-light); color: #8F2525; border: 1px solid rgba(194, 65, 65, 0.25); }
+    .inline-alert.info { background: var(--amber-light); color: #7D5112; border: 1px solid rgba(201, 138, 44, 0.25); }
+
+    /* Hint Drawer */
+    .hint-drawer {
+      margin: 0 16px 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--amber-light);
+      border: 1px solid rgba(201, 138, 44, 0.3);
+      font-size: 13px;
+    }
+
+    .hint-drawer h4 { font-size: 13px; font-weight: 700; color: #8C5810; margin-bottom: 6px; }
+    .hint-starters { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+
+    .hint-starter-btn {
+      text-align: left;
+      background: #fff;
+      border: 1px solid rgba(201, 138, 44, 0.3);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Input Dock */
+    .input-dock { padding: 13px 16px 15px; border-top: 1px solid var(--border); background: var(--surface); }
+
+    .voice-engine-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bg-soft);
+    }
+
+    .handsfree-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      border: 1px solid rgba(31, 78, 95, 0.18);
+      user-select: none;
+    }
+
+    .handsfree-toggle.active {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+
+    .handsfree-toggle input { accent-color: var(--accent); cursor: pointer; }
+
+    .mic-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+
+    .mic-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(217, 119, 87, 0.32);
+      transition: all 0.2s ease;
+    }
+
+    .mic-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .mic-btn.recording {
+      background: var(--danger);
+      box-shadow: 0 0 0 6px rgba(194, 65, 65, 0.18);
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(194, 65, 65, 0.25); }
+      50% { box-shadow: 0 0 0 11px rgba(194, 65, 65, 0.08); }
+    }
+
+    .wave-bars { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
+    .wave-bars span { width: 3px; height: 6px; border-radius: 2px; background: #fff; animation: wave 0.8s ease-in-out infinite; }
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes wave { 0%, 100% { height: 5px; } 50% { height: 17px; } }
+
+    .live-transcript { font-size: 13px; color: var(--primary); font-weight: 600; flex: 1; min-width: 180px; }
+
+    .text-input-row { display: flex; gap: 8px; }
+
+    .text-input-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .text-input-row input:focus { border-color: var(--primary); background: #fff; }
+
+    .quick-tools-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .test-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .test-chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px dashed var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .test-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    /* ===== Right Column: Coach Panel ===== */
+    .coach-panel-header {
+      padding: 15px 18px;
+      background: linear-gradient(135deg, var(--primary), #2B6273);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .coach-panel-header h3 { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .coach-panel-body { padding: 17px; display: flex; flex-direction: column; gap: 14px; }
+    .empty-coach { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+    .empty-coach-icon { font-size: 38px; margin-bottom: 10px; }
+
+    .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .score-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .score-val { font-size: 23px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .score-name { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
+    .score-bar-track { height: 5px; background: var(--border); border-radius: 999px; margin-top: 7px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 999px; background: var(--sage); transition: width 0.5s ease; }
+
+    .coach-card {
+      border-radius: 14px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    .coach-card.upgrade { background: var(--sage-light); border-color: rgba(77, 124, 107, 0.32); }
+
+    .coach-card-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--primary);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compare-original { font-size: 13px; color: var(--text-muted); text-decoration: line-through; margin-bottom: 5px; word-break: break-word; }
+    .compare-better { font-size: 15.5px; font-weight: 700; color: #164032; line-height: 1.45; margin-bottom: 10px; }
+    .coach-zh-note { font-size: 13.5px; color: var(--text); line-height: 1.65; }
+
+    /* Shadowing Panel inside Upgrade Card */
+    .shadow-box {
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid rgba(31, 78, 95, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .shadow-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .shadow-words { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .shadow-word {
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .shadow-word.hit { background: var(--sage-light); color: #1E4E3E; border-color: rgba(77, 124, 107, 0.3); }
+    .shadow-word.miss { background: var(--danger-light); color: #9A2626; border-color: rgba(194, 65, 65, 0.35); }
+
+    .shadow-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.55;
+    }
+
+    .phrase-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .phrase-tag {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .phrase-tag:hover { border-color: var(--primary); }
+    .phrase-tag strong { color: var(--primary); }
+    .phrase-tag span { color: var(--text-muted); font-size: 11.5px; }
+
+    .loading-box { padding: 28px 16px; text-align: center; color: var(--primary); font-weight: 600; }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Modals ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 34, 42, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 570px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 2;
+    }
+
+    .modal-header h3 { font-size: 17.5px; font-weight: 800; color: var(--primary); }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      cursor: pointer;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 15px; }
+    .field-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .field-group input:focus, .field-group select:focus { border-color: var(--primary); background: #fff; }
+    .field-help { font-size: 12px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+
+    .security-note {
+      background: var(--primary-light);
+      border: 1px solid rgba(31, 78, 95, 0.2);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--primary);
+      line-height: 1.55;
+    }
+
+    .phrasebook-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phrasebook-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .phrasebook-en { font-size: 15px; font-weight: 700; color: var(--primary); }
+    .phrasebook-meta { font-size: 12px; color: var(--text-muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F2933;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .studio-grid, .scene-banner { grid-template-columns: 1fr; }
+      .scene-banner img { max-height: 190px; }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 24px 18px; }
+      .stat-num { font-size: 20px; }
+      .chat-box { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 頂部導覽列 ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" title="回到首頁">
+        <div class="brand-logo">SC</div>
+        <div>
+          <div class="brand-title">SpeakCraft <span style="font-size:11px;font-weight:700;background:var(--accent-light);color:var(--accent);padding:2px 7px;border-radius:999px;vertical-align:middle;">v2</span></div>
+          <div class="brand-sub">AI 情境式英語口說教練</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="mode-pill" id="modeStatusBtn" title="點擊設定 Groq API Key 或切換模式">
+          <span class="mode-dot"></span>
+          <span id="modeStatusText">離線體驗模式（免 Key）</span>
+        </button>
+        <button class="btn btn-outline" id="openPhrasebookBtn">
+          📖 句型收藏本 <span class="badge-count" id="phraseCountBadge">0</span>
+        </button>
+        <button class="btn btn-outline" id="openSettingsBtn">⚙️ AI 設定</button>
+        <button class="btn btn-soft" id="openGuideBtn">❓ 使用說明</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ===== 首頁：情境與自由練習選擇 ===== -->
+    <section id="homeView">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-eyebrow">🎙️ 雙語音辨識（Web Speech × Groq Whisper）× 即時自由對講 × 跟讀發音檢核</div>
+            <h1>不敢找真人練英文？<br />在真實情境裡，放心開口說。</h1>
+            <p>
+              從咖啡廳點餐到不限主題的即時一問一答自由聊！SpeakCraft 幫你把中式英文改寫成道地母語句型，還能直接按下「跟讀檢核」，當場驗證發音清晰度。
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-accent" id="quickFreeTalkBtn">💬 立即進入「自由一問一答」</button>
+              <button class="btn btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.32);" id="quickStartBtn">☕ 從咖啡廳點餐暖身</button>
+              <button class="btn btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.32);" id="heroApiBtn">🔑 設定 Groq API</button>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <div class="stat-num">5+1</div>
+              <div class="stat-label">情境關卡＋自由暢聊</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statTurns">0</div>
+              <div class="stat-label">累計開口輪數</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statPhrases">0</div>
+              <div class="stat-label">已收藏道地句型</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2>選擇練習模式：自由對講 或 5 大情境演練</h2>
+          <p>支援免 Key 離線體驗、Groq LLM 即時對話、Groq Whisper 高精準收音與跟讀發音檢核</p>
+        </div>
+      </div>
+
+      <div class="scenario-grid" id="scenarioGrid"></div>
+
+      <div class="feature-strip">
+        <div class="feature-item">
+          <div class="feature-icon">💬</div>
+          <div>
+            <h3>自由暢聊＋免手動連續對講</h3>
+            <p>自訂任何話題不限輪數開聊；開啟 Hands-free 後講完停頓自動送出、AI 唸完自動收音。</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">⚡</div>
+          <div>
+            <h3>雙語音辨識引擎自由切換</h3>
+            <p>內建免費 Web Speech API，也可一鍵切換 Groq Whisper（whisper-large-v3-turbo）取得清晰度分數。</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🎤</div>
+          <div>
+            <h3>道地句跟讀發音檢核</h3>
+            <p>聽完 Better Way to Say It 馬上跟唸，逐字標示唸準與漏唸單字，並附常見發音嘴型提醒。</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">🛡️</div>
+          <div>
+            <h3>隱私資安與免 Key 防呆</h3>
+            <p>API Key 僅保存於瀏覽器本機，絕不寫入公開程式；未填 Key 仍可完整體驗每一項互動。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 練習室畫面 ===== -->
+    <section id="studioView" class="hidden">
+      <div class="studio-bar">
+        <div class="studio-bar-left">
+          <button class="btn btn-outline btn-sm" id="backHomeBtn">← 返回首頁</button>
+          <button class="btn btn-soft btn-sm" id="restartScenarioBtn">🔄 重新開始</button>
+        </div>
+        <div class="studio-bar-right">
+          <div class="studio-controls">
+            <select class="control-select" id="personaSelect" title="選擇教練風格">
+              <option value="supportive">😊 親切鼓勵教練</option>
+              <option value="strict">🧐 嚴格口說考官</option>
+            </select>
+            <select class="control-select" id="accentSelect" title="選擇語音口音">
+              <option value="en-US">🇺🇸 美式發音 (en-US)</option>
+              <option value="en-GB">🇬🇧 英式發音 (en-GB)</option>
+            </select>
+            <select class="control-select" id="rateSelect" title="調整朗讀語速">
+              <option value="0.82">🐢 0.8x 慢速</option>
+              <option value="1.0" selected>▶️ 1.0x 正常</option>
+              <option value="1.15">⚡ 1.15x 進階</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="finishSummaryBtn">📊 產生本次總評</button>
+        </div>
+      </div>
+
+      <!-- 自由練習專屬：自訂主題列 -->
+      <div class="freetalk-bar hidden" id="freeTalkBar">
+        <div class="freetalk-input-row">
+          <strong style="font-size:13.5px;color:var(--accent-hover);">💬 自由聊天主題：</strong>
+          <input type="text" id="customTopicInput" placeholder="輸入你想聊的任何主題（例如：My favorite movie, Travel in Japan, AI trends...）" />
+          <button class="btn btn-accent btn-sm" id="applyTopicBtn">套用主題並開聊</button>
+          <button class="btn btn-outline btn-sm" id="randomTopicBtn">🎲 隨機破冰話題</button>
+        </div>
+        <div class="topic-chips">
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600;">快速主題：</span>
+          <button class="topic-chip" data-topic="Daily life and weekend plans">🌿 週末生活閒聊</button>
+          <button class="topic-chip" data-topic="Movies, Netflix shows, and music">🎬 電影與追劇</button>
+          <button class="topic-chip" data-topic="Dream travel destinations and food">✈️ 夢想旅遊與美食</button>
+          <button class="topic-chip" data-topic="How Generative AI is changing university study and future careers">🤖 AI 與未來職涯</button>
+          <button class="topic-chip" data-topic="Fitness, hobbies, and stress relief">🏃 興趣與紓壓方式</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- 左側：對話舞台 -->
+        <div class="panel">
+          <div class="scene-banner">
+            <img id="studioSceneImg" src="" alt="Scenario illustration" />
+            <div class="scene-meta">
+              <h2>
+                <span id="studioTitle">情境標題</span>
+                <span class="turn-pill" id="turnCounter">第 0 / 4 輪</span>
+              </h2>
+              <p id="studioMissionDesc" style="font-size:13px;color:var(--text-muted);margin-top:3px;"></p>
+              <div class="mission-list" id="missionList"></div>
+            </div>
+          </div>
+
+          <div class="chat-box" id="chatBox"></div>
+
+          <div id="studioAlert" class="inline-alert hidden"></div>
+
+          <div id="hintDrawer" class="hint-drawer hidden">
+            <h4>💡 卡詞救星 — 試試這樣開口（可先試聽或一鍵套用）：</h4>
+            <div class="hint-starters" id="hintStarters"></div>
+            <div style="font-size:12px;color:#7D5112;" id="hintVocab"></div>
+          </div>
+
+          <div class="input-dock">
+            <!-- 語音引擎與免手動即時對講列 -->
+            <div class="voice-engine-strip">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <span style="font-size:12px;font-weight:700;color:var(--text-muted);">收音引擎：</span>
+                <select class="control-select" id="sttEngineSelect" title="選擇語音轉文字引擎">
+                  <option value="webspeech">🌐 瀏覽器 Web Speech（免 Key・即時字幕）</option>
+                  <option value="whisper">⚡ Groq Whisper（whisper-large-v3-turbo・高精準）</option>
+                </select>
+              </div>
+              <label class="handsfree-toggle" id="handsfreeLabel" title="開啟後講完停頓自動送出，AI 朗讀完會自動再次收音（使用 Web Speech 偵測停頓）">
+                <input type="checkbox" id="handsfreeToggle" />
+                <span id="handsfreeText">🔁 免手動連續對講：關</span>
+              </label>
+            </div>
+
+            <div class="mic-row">
+              <button class="mic-btn" id="micBtn">
+                <span id="micBtnIcon">🎙️</span>
+                <span id="micBtnLabel">按下開始說英文</span>
+              </button>
+              <div class="live-transcript" id="liveTranscript">支援 Chrome / Edge 語音辨識，或直接在下方輸入英文送出。</div>
+            </div>
+
+            <div class="text-input-row">
+              <input type="text" id="textInput" placeholder="在這裡輸入英文回答（或按上方麥克風直接說）..." autocomplete="off" />
+              <button class="btn btn-primary" id="sendTextBtn">送出 ➤</button>
+            </div>
+
+            <div class="quick-tools-row">
+              <button class="btn btn-soft btn-sm" id="toggleHintBtn">💡 卡詞提示 (Hint)</button>
+              <div class="test-chips" id="testChipsWrap">
+                <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">一鍵測試情境：</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：AI 口說診斷儀表板 -->
+        <aside class="panel">
+          <div class="coach-panel-header">
+            <h3>🎯 AI 口說教練即時診斷</h3>
+            <span style="font-size:11.5px;opacity:0.9;" id="coachEngineBadge">等待回答</span>
+          </div>
+          <div class="coach-panel-body" id="coachPanelBody">
+            <div class="empty-coach">
+              <div class="empty-coach-icon">🎧</div>
+              <p style="font-weight:700;color:var(--text);margin-bottom:6px;">先聽聽對方的開場，試著開口回答吧！</p>
+              <p style="font-size:13px;">送出第一句後，這裡會顯示三維度評分、道地改寫、跟讀發音檢核、繁體中文解析與必學詞彙。</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    SpeakCraft v2 情境式英語口說教練 · 生成式 AI 期末專案作品 · 支援 Web Speech API、Groq LLM 與 Groq Whisper（API Key 僅存於本機瀏覽器）
+  </footer>
+
+  <!-- ===== Modal: AI 設定 ===== -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ AI 口說教練設定（Groq API）</h3>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="security-note">
+          <strong>🔒 隱私與資安說明：</strong><br />
+          你的 Groq API Key <strong>只會儲存在本機瀏覽器的 localStorage</strong>，不會寫入 GitHub 公開程式碼，也不會傳送到任何其他後端伺服器。輸入框已套用密碼遮罩保護。
+        </div>
+
+        <div class="field-group">
+          <label for="groqKeyInput">Groq API Key（填入後同時解鎖即時 LLM 對話與 Whisper 高精準收音）</label>
+          <input type="password" id="groqKeyInput" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+          <div class="field-help">留空則自動使用「免 Key 離線體驗模式」，仍可完整體驗所有介面與互動流程。</div>
+        </div>
+
+        <div class="field-group">
+          <label for="groqModelSelect">選擇 Groq 對話與評分模型</label>
+          <select id="groqModelSelect">
+            <option value="openai/gpt-oss-120b">openai/gpt-oss-120b（推薦主力：改寫最自然道地）</option>
+            <option value="openai/gpt-oss-20b">openai/gpt-oss-20b（極速回應：最適合自由對講）</option>
+            <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b（中英雙語教學解析強）</option>
+          </select>
+        </div>
+
+        <div id="apiTestResult" class="inline-alert hidden" style="margin:0;"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px;">
+          <button class="btn btn-outline" id="clearKeyBtn">🗑️ 清除 Key（切回離線）</button>
+          <button class="btn btn-soft" id="testKeyBtn">⚡ 測試連線</button>
+          <button class="btn btn-primary" id="saveSettingsBtn">💾 儲存設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 句型收藏本 ===== -->
+  <div class="modal-backdrop hidden" id="phrasebookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📖 我的口說句型收藏本</h3>
+        <button class="close-btn" data-close="phrasebookModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--text-muted);" id="phrasebookCountText">共收藏 0 個道地句型</span>
+          <button class="btn btn-outline btn-sm" id="exportPhrasesBtn">📥 匯出複習筆記 (.txt)</button>
+        </div>
+        <div id="phrasebookList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 練習總評 ===== -->
+  <div class="modal-backdrop hidden" id="summaryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 本次口說練習總結報告</h3>
+        <button class="close-btn" data-close="summaryModal">✕</button>
+      </div>
+      <div class="modal-body" id="summaryBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 使用說明 ===== -->
+  <div class="modal-backdrop hidden" id="guideModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>❓ SpeakCraft v2 使用說明</h3>
+        <button class="close-btn" data-close="guideModal">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13.5px;line-height:1.7;">
+        <p><strong>1. 兩種練習方式：</strong>可選擇 <strong>💬 自由一問一答練習</strong>（自訂任何話題、不限輪數）或 <strong>5 大實戰情境關卡</strong>（A2–B2）。</p>
+        <p><strong>2. 雙語音辨識引擎：</strong>預設使用瀏覽器 <strong>Web Speech API</strong>（免費免 Key、支援即時字幕與「🔁 免手動連續對講」）；填入 Groq Key 後可切換為 <strong>Groq Whisper（whisper-large-v3-turbo）</strong>，對口音更準並顯示語音清晰度參考分。</p>
+        <p><strong>3. 跟讀發音檢核（Shadowing）：</strong>收到 AI 的 <em>Better Way to Say It</em> 改寫句後，點「🎤 跟著唸一遍」即可逐字比對你的發音可懂度（綠色清晰／紅色漏唸或易誤聽），點紅色單字可單獨聽慢速示範發音！</p>
+        <p><strong>4. 收藏與總評：</strong>隨時按「⭐ 收藏這句」建立個人筆記，或按「📊 產生本次總評」匯出 Markdown 學習報告。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       SpeakCraft v2 核心程式
+       1. SCENARIOS：自由暢聊模式 + 5 大實戰情境
+       2. Dual STT Engine：Web Speech API (支援免手動連續對講) + Groq Whisper (whisper-large-v3-turbo)
+       3. Dual Coaching Engine：Groq LLM (嚴格 JSON) + 免 Key 離線分析引擎
+       4. Shadowing Engine：逐字對齊跟讀發音可懂度檢核 + 台灣學習者常見發音嘴型提示
+       5. Storage & Export：本機 localStorage 句型收藏本與總評匯出
+       ===================================================================== */
+
+    const RANDOM_FREE_TOPICS = [
+      "What is the best trip you have ever taken, and what made it memorable?",
+      "If you could master any skill overnight, what would you choose and why?",
+      "Do you prefer studying in a quiet library or a lively café?",
+      "What movie or series have you watched recently that you'd recommend?",
+      "How do you usually unwind after a stressful exam week?",
+      "What Taiwanese food would you introduce to a friend visiting for the first time?"
+    ];
+
+    const SCENARIOS = [
+      {
+        id: "freetalk",
+        isFreeTalk: true,
+        featured: true,
+        title: "自由一問一答暢聊",
+        enTitle: "Open Free-Talk Voice Lounge",
+        level: "All Levels",
+        category: "💬 自由練習",
+        image: "assets/freetalk.jpg",
+        partnerName: "AI Friend Sam",
+        missionDesc: "不限主題、不限輪數的即時英語對話！可自訂想聊的話題，並開啟「免手動連續對講」像真人通話般練習。",
+        missions: ["自由開啟話題", "連續多輪自然追問", "挑戰跟讀道地改寫"],
+        opening: {
+          en: "Hey! Welcome to the Free-Talk Lounge. I'm Sam—we can chat about literally anything today! How has your week been going so far?",
+          zh: "嗨！歡迎來到自由口說休息室，我是 Sam——今天想聊什麼都可以！你這週過得怎麼樣呀？"
+        },
+        hints: [
+          {
+            starters: [
+              "My week has been pretty busy with classes, but I'm looking forward to the weekend!",
+              "Honestly, it's been a bit tiring, so I've been watching shows to relax."
+            ],
+            vocab: "開聊萬用詞：pretty busy（蠻忙的）、looking forward to（期待）、unwind / relax（放鬆）"
+          },
+          {
+            starters: [
+              "That's a great question! From my experience, I usually prefer...",
+              "Speaking of that, I recently tried something really interesting..."
+            ],
+            vocab: "延續話題：Speaking of that（說到這個）、To be honest（老實說）、What about you?（你呢？）"
+          }
+        ],
+        testSamples: [
+          { label: "台式英文", text: "This week I very busy because I have many homework and I very tired." },
+          { label: "道地表達", text: "It's been a pretty hectic week with all my assignments, so I'm really looking forward to catching up on sleep this weekend!" },
+          { label: "超短回答", text: "Very busy." },
+          { label: "中英夾雜", text: "I went to 看電影 yesterday, it was 很好看." }
+        ],
+        keywords: ["week", "weekend", "actually", "honestly", "prefer", "interesting", "because", "usually", "recently", "movie", "travel", "music", "friends", "relax", "busy", "enjoy"],
+        offlineTurns: [
+          {
+            en: "I totally get that! When you finally get some free time, what's your favorite way to recharge?",
+            zh: "我完全懂那種感覺！當你終於有空檔的時候，你最喜歡怎麼充電放鬆呢？",
+            betterFallback: "It's been a pretty busy week with assignments, so I'm feeling a bit exhausted.",
+            phrases: [{ en: "pretty hectic / busy", zh: "相當忙碌（比 very busy 自然）" }, { en: "recharge", zh: "充電放鬆" }]
+          },
+          {
+            en: "Oh, that sounds awesome! Have you discovered anything new or exciting related to that lately?",
+            zh: "喔，聽起來超棒！最近有沒有發現什麼跟那有關的新鮮或有趣的事物？",
+            betterFallback: "To be honest, I love watching movies or grabbing coffee with friends to unwind.",
+            phrases: [{ en: "To be honest", zh: "老實說（超好用的口說開場）" }, { en: "unwind", zh: "卸下壓力放鬆" }]
+          },
+          {
+            en: "Nice! That makes me want to try it too. By the way, do you have any fun plans coming up next week?",
+            zh: "真不錯！聽得我也想試試看了。對了，你下週有什麼有趣的計畫嗎？",
+            betterFallback: "Speaking of that, I recently saw a great film that I'd definitely recommend!",
+            phrases: [{ en: "Speaking of that", zh: "說到這個（自然轉場）" }, { en: "coming up", zh: "即將到來的" }]
+          },
+          {
+            en: "Sounds like you've got a great balance! What else is on your mind today—want to switch topics or keep chatting about this?",
+            zh: "聽起來你生活平衡得不錯！今天還有什麼想聊的嗎——想換個話題還是繼續聊這個？",
+            betterFallback: "Next week I'm planning to finish my final project and celebrate with some good food!",
+            phrases: [{ en: "on your mind", zh: "心裡在想的事" }, { en: "work-life balance", zh: "生活與學習/工作的平衡" }]
+          }
+        ]
+      },
+      {
+        id: "cafe",
+        title: "咖啡廳客製化點餐",
+        enTitle: "Artisan Café Custom Order",
+        level: "A2–B1",
+        category: "☕ 日常生活",
+        image: "assets/cafe.jpg",
+        partnerName: "Barista Alex",
+        missionDesc: "向咖啡師點一杯客製化飲品（冰熱、甜度、奶類），並確認內用或外帶。",
+        missions: ["點出飲品與大小", "指定甜度／冰塊或換燕麥奶", "確認內用或外帶"],
+        opening: {
+          en: "Good morning! Welcome to Sunbeam Coffee. What can I get started for you today?",
+          zh: "早安！歡迎來到 Sunbeam 咖啡廳。請問今天想喝點什麼呢？"
+        },
+        hints: [
+          {
+            starters: [
+              "Hi, could I get a medium iced latte with oat milk, please?",
+              "I'd like an iced Americano, less ice and no sugar, please."
+            ],
+            vocab: "常用字彙：iced latte（冰拿鐵）、oat milk（燕麥奶）、unsweetened（無糖）、for here or to go（內用或外帶）"
+          },
+          {
+            starters: [
+              "Could I have it with half sugar and light ice?",
+              "Actually, can I switch to soy milk instead?"
+            ],
+            vocab: "客製化：light ice（少冰）、half sweet（半糖）、decaf（低咖啡因）、extra shot（加一份濃縮）"
+          },
+          {
+            starters: [
+              "To go, please. And could I also grab a butter croissant?",
+              "I'll have it for here. Do you accept Apple Pay?"
+            ],
+            vocab: "結帳與外帶：to go（外帶）、for here（內用）、pastry（糕點）"
+          },
+          {
+            starters: [
+              "That's everything for now, thank you so much!",
+              "Sounds great! Here's my card. Have a nice day."
+            ],
+            vocab: "道謝收尾：That'll be all（這樣就好）、tap my card（感應刷卡）"
+          }
+        ],
+        testSamples: [
+          { label: "台式英文", text: "I want a iced latte, no sugar, take out." },
+          { label: "道地表達", text: "Hi! Could I get a medium iced oat milk latte, unsweetened, to go please?" },
+          { label: "超短回答", text: "Iced coffee." },
+          { label: "中英夾雜", text: "I want 冰拿鐵 less ice 外帶 please." }
+        ],
+        keywords: ["latte", "americano", "coffee", "tea", "iced", "hot", "sugar", "sweet", "ice", "oat", "milk", "go", "here", "size", "medium", "large", "please", "could", "like"],
+        offlineTurns: [
+          {
+            en: "Great choice! Would you like to customize the milk, sweetness, or ice level?",
+            zh: "很棒的選擇！請問需要調整奶類、甜度或冰塊量嗎？",
+            betterFallback: "Hi, could I get a medium iced latte with less ice, please?",
+            phrases: [{ en: "Could I get...", zh: "我可以點⋯⋯（比 I want 更禮貌）" }, { en: "light ice", zh: "少冰" }]
+          },
+          {
+            en: "Got it! Would you like that for here or to go? Any warm pastries to go with your drink?",
+            zh: "沒問題！請問要內用還是外帶？需要搭配現烤點心嗎？",
+            betterFallback: "I'd like it half sweet with oat milk, please.",
+            phrases: [{ en: "for here or to go", zh: "內用或外帶" }, { en: "half sweet", zh: "半糖" }]
+          },
+          {
+            en: "Awesome, your total comes to $6.50. How would you like to pay today?",
+            zh: "太好了，總共是 6.50 美元。請問今天想怎麼付款呢？",
+            betterFallback: "To go, please. That'll be all for today.",
+            phrases: [{ en: "to go", zh: "外帶（咖啡廳最自然說法）" }, { en: "That'll be all", zh: "這樣就可以了" }]
+          },
+          {
+            en: "All set! Your drink will be ready at the pickup counter in just a minute. Have a wonderful day!",
+            zh: "完成了！您的飲料一分鐘後會在取餐口準備好。祝您有美好的一天！",
+            betterFallback: "I'll pay by card, thanks a lot! Have a great day.",
+            phrases: [{ en: "pay by card", zh: "刷卡付款" }, { en: "pickup counter", zh: "取餐櫃檯" }]
+          }
+        ]
+      },
+      {
+        id: "airport",
+        title: "機場海關入關問答",
+        enTitle: "Airport Immigration Control",
+        level: "B1",
+        category: "✈️ 海外旅遊",
+        image: "assets/airport.jpg",
+        partnerName: "Officer Maya",
+        missionDesc: "冷靜清楚地向海關說明旅遊目的、停留天數、住宿地點與回程機票。",
+        missions: ["說明入境目的（觀光／洽公）", "交代停留天數與住宿地點", "確認回程安排與攜帶物品"],
+        opening: {
+          en: "Next, please. May I see your passport? What is the purpose of your visit today?",
+          zh: "下一位請進。請出示您的護照，請問您今天入境的目的是什麼？"
+        },
+        hints: [
+          {
+            starters: [
+              "Here is my passport. I'm visiting for tourism and sightseeing.",
+              "I'm here on vacation to explore the city and try local food."
+            ],
+            vocab: "入境目的：for tourism（觀光）、on vacation（度假）、visiting friends（拜訪朋友）"
+          },
+          {
+            starters: [
+              "I'll be staying for seven days, and I'm staying at a hotel downtown.",
+              "I plan to stay for about a week at the Riverside Hotel."
+            ],
+            vocab: "停留與住宿：staying for seven days（停留七天）、booked a hotel（訂了飯店）"
+          },
+          {
+            starters: [
+              "Yes, I have a return ticket booked for next Sunday, and nothing to declare.",
+              "I'm traveling solo, and I only brought personal clothes and a camera."
+            ],
+            vocab: "申報與同行：nothing to declare（無須申報物品）、traveling solo（獨旅）"
+          },
+          {
+            starters: [
+              "Thank you very much! I'm really excited to be here.",
+              "Thanks, officer! Have a great shift."
+            ],
+            vocab: "結束道謝：appreciate it（非常感謝）、enjoy your stay（祝旅途愉快）"
+          }
+        ],
+        testSamples: [
+          { label: "台式英文", text: "I come here to play for 5 days, live in hotel." },
+          { label: "道地表達", text: "Here's my passport. I'm visiting for sightseeing and I'll be staying for five days." },
+          { label: "超短回答", text: "Travel." },
+          { label: "中英夾雜", text: "I am here for 旅遊, stay 一週 in downtown hotel." }
+        ],
+        keywords: ["passport", "tourism", "vacation", "sightseeing", "business", "stay", "days", "week", "hotel", "return", "flight", "ticket", "declare", "alone", "friends"],
+        offlineTurns: [
+          {
+            en: "Sounds fun! How long will you be staying, and where will you be staying?",
+            zh: "聽起來很棒！請問您預計停留多久？會住在哪裡呢？",
+            betterFallback: "Here is my passport. I'm here on vacation for sightseeing.",
+            phrases: [{ en: "on vacation", zh: "來度假（不要說 come to play）" }, { en: "sightseeing", zh: "觀光" }]
+          },
+          {
+            en: "Thank you. Do you have a return flight booked, and are you carrying any food or items to declare?",
+            zh: "謝謝。您已經訂好回程機票了嗎？隨身有攜帶任何食物或需要申報的物品嗎？",
+            betterFallback: "I'll be staying for five days at a hotel downtown.",
+            phrases: [{ en: "staying at a hotel", zh: "住在飯店（不用 live in）" }, { en: "downtown", zh: "市中心" }]
+          },
+          {
+            en: "Everything looks good. Please look at the camera for a quick photo and place your right fingers on the scanner.",
+            zh: "資料都沒問題。請看一下鏡頭拍張照，並將右手手指放在掃描器上。",
+            betterFallback: "Yes, I have a return flight next week, and I have nothing to declare.",
+            phrases: [{ en: "return flight", zh: "回程班機" }, { en: "nothing to declare", zh: "沒有需要申報的物品" }]
+          },
+          {
+            en: "All done! Here is your passport back. Enjoy your trip!",
+            zh: "完成了！這是您的護照，祝您旅途愉快！",
+            betterFallback: "Sure, thank you very much! I'm excited to explore the city.",
+            phrases: [{ en: "explore the city", zh: "探索這座城市" }, { en: "All done", zh: "全部完成" }]
+          }
+        ]
+      },
+      {
+        id: "nightmarket",
+        title: "介紹台灣夜市美食",
+        enTitle: "Taiwan Night Market Tour",
+        level: "B1–B2",
+        category: "🍜 文化交流",
+        image: "assets/nightmarket.jpg",
+        partnerName: "Exchange Friend Liam",
+        missionDesc: "帶外國交換生逛台灣夜市，生動形容至少一道小吃的口感、食材與點餐方式。",
+        missions: ["推薦一道必吃台灣小吃", "形容口感、味道或做法", "幫朋友客製辣度／甜度建議"],
+        opening: {
+          en: "Whoa, this night market smells amazing! Everything looks so good—what's the number one snack I absolutely have to try first?",
+          zh: "哇，這個夜市聞起來好香！每樣看起來都超好吃——我第一個絕對不能錯過的小吃是什麼？"
+        },
+        hints: [
+          {
+            starters: [
+              "You definitely have to try Taiwanese fried chicken—it's super crispy on the outside and juicy inside!",
+              "Let's start with soup dumplings! They're filled with rich pork broth."
+            ],
+            vocab: "口感形容：crispy（酥脆）、juicy（多汁）、chewy（有嚼勁/Q彈）、savory（鹹香）"
+          },
+          {
+            starters: [
+              "It's marinated with five-spice powder and garlic, then deep-fried with basil leaves.",
+              "For drinks, bubble tea has chewy tapioca pearls and creamy milk tea."
+            ],
+            vocab: "食材與做法：tapioca pearls（珍珠粉圓）、basil（九層塔）、deep-fried（油炸）"
+          },
+          {
+            starters: [
+              "If you can't handle spicy food, we can ask for mild or no chili powder.",
+              "I'd recommend half sugar and less ice so it's not too sweet."
+            ],
+            vocab: "客製建議：handle spicy food（能吃辣）、mild（微辣）"
+          },
+          {
+            starters: [
+              "Glad you like it! Next, let's grab some shaved ice for dessert.",
+              "Awesome! There's a famous stinky tofu stall right around the corner if you're feeling brave."
+            ],
+            vocab: "續攤推薦：shaved ice（刨冰）、if you're feeling brave（如果你敢挑戰的話）"
+          }
+        ],
+        testSamples: [
+          { label: "台式英文", text: "You must eat chicken chop, it is very delicious and QQ." },
+          { label: "道地表達", text: "You've got to try Taiwanese fried chicken—it's crispy on the outside, juicy inside, and seasoned with basil!" },
+          { label: "超短回答", text: "Bubble tea." },
+          { label: "中英夾雜", text: "I recommend 珍珠奶茶 because the pearls are very Q彈." }
+        ],
+        keywords: ["bubble", "tea", "chicken", "dumpling", "tofu", "crispy", "chewy", "juicy", "sweet", "spicy", "flavor", "texture", "recommend", "try", "broth", "basil", "pearls"],
+        offlineTurns: [
+          {
+            en: "Ooh, that sounds incredible! What does it actually taste like, and what's inside it?",
+            zh: "喔喔，聽起來超讚！它吃起來實際上是什麼口感？裡面包了什麼？",
+            betterFallback: "You definitely have to try Taiwanese popcorn chicken—it's super crispy and flavorful!",
+            phrases: [{ en: "crispy and flavorful", zh: "酥脆又夠味（取代 very delicious）" }, { en: "chewy / bouncy", zh: "Q 彈（不要直接講 QQ）" }]
+          },
+          {
+            en: "My mouth is watering already! By the way, I'm not great with super spicy food—how should we order it?",
+            zh: "我已經流口水了！對了，我不太能吃很辣——我們該怎麼跟老闆點比較好？",
+            betterFallback: "It's seasoned with garlic and pepper, and the tapioca pearls are wonderfully chewy.",
+            phrases: [{ en: "seasoned with...", zh: "用⋯⋯調味" }, { en: "wonderfully chewy", zh: "非常有嚼勁／Q 彈" }]
+          },
+          {
+            en: "Perfect, let's get that! And what drink pairs best with this snack?",
+            zh: "太棒了，那就點這個！那配什麼飲料最搭這道小吃呢？",
+            betterFallback: "No worries! We can ask the vendor for mild spice or no chili powder at all.",
+            phrases: [{ en: "mild spice", zh: "微辣" }, { en: "street food vendor", zh: "路邊攤販／老闆" }]
+          },
+          {
+            en: "You're the best tour guide ever! This is easily the highlight of my semester in Taiwan.",
+            zh: "你是最棒的導遊！這絕對是我在台灣交換學期最難忘的亮點。",
+            betterFallback: "Bubble tea with half sugar and less ice pairs perfectly with fried snacks!",
+            phrases: [{ en: "pairs perfectly with", zh: "和⋯⋯絕配" }, { en: "must-try", zh: "必吃清單" }]
+          }
+        ]
+      },
+      {
+        id: "classroom",
+        title: "英文課堂分組討論",
+        enTitle: "University Group Discussion",
+        level: "B1–B2",
+        category: "🤝 校園學術",
+        image: "assets/classroom.jpg",
+        partnerName: "Teammate Chloe",
+        missionDesc: "在大學專題小組會議中清楚表達意見、禮貌回應組員想法並主動分工。",
+        missions: ["清楚提出自己的專題觀點", "禮貌附議或補充不同意見", "確認分工與下次截止時間"],
+        opening: {
+          en: "Hey everyone, thanks for meeting up! For our Generative AI final project, I was thinking we could build a study app. What's your take on that?",
+          zh: "嗨大家，謝謝抽空開會！關於我們的生成式 AI 期末專案，我原本想做一個學習 App，你覺得怎麼樣？"
+        },
+        hints: [
+          {
+            starters: [
+              "I really like that direction! Maybe we could narrow it down to English speaking practice.",
+              "That's a solid idea, though I'm wondering if we have enough time to build a full app."
+            ],
+            vocab: "表達意見：narrow it down（聚焦範圍）、solid idea（紮實的想法）"
+          },
+          {
+            starters: [
+              "Building on your point, we could start with a lightweight web prototype on GitHub Pages.",
+              "I see what you mean. What if we focus on three core features first to keep it stable?"
+            ],
+            vocab: "接話補充：building on your point（延伸你的觀點）、lightweight prototype（輕量原型）"
+          },
+          {
+            starters: [
+              "I'd be happy to take care of the UI design and prompt testing if you want to handle the slides.",
+              "Let's split the tasks so we can finish a working draft by Thursday night."
+            ],
+            vocab: "分工協作：take care of（負責）、split the tasks（分工）"
+          },
+          {
+            starters: [
+              "Sounds like a plan! I'll share our task list in the group chat right after this.",
+              "Deal! Let's check in on Friday to test everything together."
+            ],
+            vocab: "會議收尾：Sounds like a plan（就這麼決定）、check in（同步進度）"
+          }
+        ],
+        testSamples: [
+          { label: "台式英文", text: "I agree you, I think this idea is good, I can do PPT." },
+          { label: "道地表達", text: "I really like that direction! Building on your idea, we could focus on an interactive speaking coach web app." },
+          { label: "超短回答", text: "Good idea." },
+          { label: "中英夾雜", text: "I think 這個想法不錯, maybe I can 負責 demo video." }
+        ],
+        keywords: ["agree", "idea", "point", "focus", "feature", "prototype", "suggest", "however", "though", "handle", "responsible", "slides", "deadline", "schedule", "plan", "split"],
+        offlineTurns: [
+          {
+            en: "Ooh, narrowing it down makes total sense! What specific problem do you think we should solve first?",
+            zh: "喔，把範圍聚焦非常有道理！你覺得我們第一個最該解決的具體痛點是什麼？",
+            betterFallback: "I agree with you! Maybe we could narrow the scope down to a focused web tool.",
+            phrases: [{ en: "agree with you", zh: "同意你（注意要加 with）" }, { en: "narrow the scope", zh: "縮小聚焦範圍" }]
+          },
+          {
+            en: "Love it! Since the deadline is coming up next week, how should we divide the workload?",
+            zh: "我喜歡！因為下週就要交了，我們要怎麼分配工作量比較好？",
+            betterFallback: "Building on your point, let's solve a real student pain point with a clean prototype.",
+            phrases: [{ en: "Building on your point", zh: "延伸你的觀點" }, { en: "pain point", zh: "使用者痛點" }]
+          },
+          {
+            en: "That division of labor sounds super fair. Should we set a quick checkpoint before recording the demo?",
+            zh: "這樣的分工非常公平。我們在錄製 Demo 前要不要設一個快速進度檢查點？",
+            betterFallback: "I'd be happy to handle the slides and testing while you refine the main interface.",
+            phrases: [{ en: "I'd be happy to handle...", zh: "我很樂意負責⋯⋯" }, { en: "work on the slides", zh: "做簡報（比 do PPT 道地）" }]
+          },
+          {
+            en: "Awesome! I'll drop the timeline in our group chat tonight. Thanks for being so proactive!",
+            zh: "太棒了！我今晚把時程表貼到群組裡。謝謝你這麼積極主動！",
+            betterFallback: "Sounds like a plan! Let's do a quick check-in this Thursday evening.",
+            phrases: [{ en: "Sounds like a plan", zh: "就這麼決定！" }, { en: "quick check-in", zh: "快速進度對齊" }]
+          }
+        ]
+      },
+      {
+        id: "interview",
+        title: "全英文面試自我介紹",
+        enTitle: "English Job / Internship Interview",
+        level: "B2",
+        category: "💼 職場進階",
+        image: "assets/interview.jpg",
+        partnerName: "Hiring Manager Rachel",
+        missionDesc: "展現自信與結構力：簡潔自我介紹、用 STAR 原則舉一個專案實例並提出反問。",
+        missions: ["完成 30 秒亮點自我介紹", "說明一個克服困難的專案經驗", "向面試官提出有深度的反問"],
+        opening: {
+          en: "Hello, thanks so much for coming in today! To kick things off, could you tell me a little bit about yourself and why you're interested in this role?",
+          zh: "你好，非常感謝你今天來面試！首先，可以請你簡單自我介紹一下，並分享為什麼對這個職位有興趣嗎？"
+        },
+        hints: [
+          {
+            starters: [
+              "Thanks for having me! I'm a university student passionate about combining AI tools with practical user experiences.",
+              "I'm currently studying in Taipei, and I've recently built interactive web projects using Generative AI."
+            ],
+            vocab: "自我介紹：Thanks for having me（謝謝邀請我來）、passionate about（熱衷於）"
+          },
+          {
+            starters: [
+              "In a recent project, we struggled with inconsistent AI outputs, so I redesigned the prompt structure and added a fallback mode.",
+              "One challenge I faced was tight deadlines, so I broke the project into milestones and tested edge cases early."
+            ],
+            vocab: "STAR 案例：challenge（挑戰）、redesigned（重新設計）、as a result（結果是）"
+          },
+          {
+            starters: [
+              "My biggest strength is learning new tools quickly and turning vague ideas into working prototypes.",
+              "I collaborate closely with teammates by communicating clearly and documenting every iteration."
+            ],
+            vocab: "個人優勢：adaptable（適應力強）、iterative（迭代式）"
+          },
+          {
+            starters: [
+              "Yes! What does success look like for someone in this role during the first three months?",
+              "I'd love to know how the team currently integrates AI workflows into day-to-day projects."
+            ],
+            vocab: "反問面試官：What does success look like（怎樣算表現成功）、team culture（團隊文化）"
+          }
+        ],
+        testSamples: [
+          { label: "台式英文", text: "My name is Alex, I am a student, I very like AI and I am hardworking." },
+          { label: "道地表達", text: "Thanks for having me! I'm a university student passionate about building practical AI tools that solve everyday problems." },
+          { label: "超短回答", text: "I want this job." },
+          { label: "中英夾雜", text: "I built a 英文口說 website and learned how to 調整 prompt." }
+        ],
+        keywords: ["student", "experience", "project", "passion", "role", "challenge", "solution", "result", "team", "skill", "learn", "strength", "question", "culture", "growth", "impact"],
+        offlineTurns: [
+          {
+            en: "That's a great background! Could you walk me through a challenging project you worked on and how you solved the problem?",
+            zh: "很棒的背景！可以請你分享一個你遇過挑戰的專案，以及你當時如何解決問題嗎？",
+            betterFallback: "Thanks for having me! I'm a university student passionate about applying AI to practical products.",
+            phrases: [{ en: "Thanks for having me", zh: "感謝邀請我參加面試" }, { en: "passionate about", zh: "熱衷於（取代 I very like）" }]
+          },
+          {
+            en: "I really appreciate how structured your approach was. What would you say is your biggest strength when collaborating on a team?",
+            zh: "我很欣賞你解決問題的條理。你認為自己在團隊合作中最大的優勢是什麼？",
+            betterFallback: "When our AI output was unstable, I restructured the prompt into strict JSON and added fallback handling.",
+            phrases: [{ en: "walk me through", zh: "帶我一步步了解" }, { en: "restructured the approach", zh: "重構解決方式" }]
+          },
+          {
+            en: "That aligns nicely with our team culture. Before we wrap up, do you have any questions for me?",
+            zh: "這跟我們的團隊文化非常契合。在結束之前，你有沒有任何問題想問我呢？",
+            betterFallback: "My main strength is picking up new tools quickly and turning feedback into concrete improvements.",
+            phrases: [{ en: "turn feedback into...", zh: "把回饋轉化為⋯⋯" }, { en: "aligns with", zh: "與⋯⋯契合" }]
+          },
+          {
+            en: "That's a thoughtful question! In the first 90 days, we look for curiosity, clear communication, and ownership. Thanks again for your time today!",
+            zh: "這個問題很有深度！在前 90 天，我們最看重好奇心、清楚的溝通與當責精神。再次謝謝你今天撥冗前來！",
+            betterFallback: "Yes! What would success look like for someone in this role during their first three months?",
+            phrases: [{ en: "What does success look like...", zh: "面試黃金反問句" }, { en: "wrap up", zh: "收尾總結" }]
+          }
+        ]
+      }
+    ];
+
+    /* ===== 全域狀態 ===== */
+    const STORAGE_KEYS = {
+      apiKey: "speakcraft_groq_key",
+      model: "speakcraft_groq_model",
+      phrases: "speakcraft_phrases_v1",
+      totalTurns: "speakcraft_total_turns_v1"
+    };
+
+    function safeParsePhrases() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.phrases) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    const state = {
+      groqKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
+      groqModel: localStorage.getItem(STORAGE_KEYS.model) || "openai/gpt-oss-120b",
+      phrases: safeParsePhrases(),
+      totalTurns: parseInt(localStorage.getItem(STORAGE_KEYS.totalTurns) || "0", 10) || 0,
+      currentScenario: null,
+      customTopic: "",
+      messages: [],
+      userTurnsCount: 0,
+      missionsDone: [false, false, false],
+      selectedMsgId: null,
+      isBusy: false,
+      handsfree: false,
+      sttEngine: "webspeech", // 'webspeech' | 'whisper'
+      ttsSeq: 0, // 用於防止手動取消朗讀時誤觸發連續對講回呼
+      // 錄音狀態（主對話用）
+      isRecording: false,
+      recordStartTime: null,
+      recognition: null,
+      mediaRecorder: null,
+      mediaStream: null,
+      audioChunks: [],
+      recordTimerInterval: null,
+      // 跟讀檢核 (Shadowing) 狀態
+      shadowActive: false,
+      shadowTarget: "",
+      shadowRecording: false,
+      shadowResult: null,
+      shadowRecObj: null,
+      shadowMediaRecorder: null,
+      shadowMediaStream: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2700);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cancelSpeech() {
+      state.ttsSeq += 1;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    /* ===== 語音朗讀 (TTS)，支援唸完自動回呼（用於免手動連續對講） ===== */
+    function speakText(text, options = {}) {
+      if (!("speechSynthesis" in window)) {
+        if (options.onEnd) options.onEnd();
+        return;
+      }
+      state.ttsSeq += 1;
+      const mySeq = state.ttsSeq;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const accent = $("accentSelect") ? $("accentSelect").value : "en-US";
+      const baseRate = $("rateSelect") ? parseFloat($("rateSelect").value) : 1.0;
+      utter.lang = accent;
+      utter.rate = options.rateOverride || baseRate;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find((v) => v.lang === accent && /Google|Natural|Samantha|Daniel|Microsoft/i.test(v.name))
+        || voices.find((v) => v.lang.startsWith(accent));
+      if (preferred) utter.voice = preferred;
+
+      utter.onend = () => { if (mySeq === state.ttsSeq && options.onEnd) options.onEnd(); };
+      utter.onerror = () => { /* 被手動中斷時不觸發自動接聽 */ };
+      window.speechSynthesis.speak(utter);
+    }
+
+    /* ===== 呼叫 Groq Whisper (whisper-large-v3-turbo) 語音轉文字＋清晰度計算 ===== */
+    async function transcribeWithGroqWhisper(audioBlob) {
+      if (!state.groqKey) throw new Error("尚未設定 Groq API Key");
+      const ext = (audioBlob.type || "").includes("mp4") ? "m4a" : "webm";
+      const formData = new FormData();
+      formData.append("file", audioBlob, `speech.${ext}`);
+      formData.append("model", "whisper-large-v3-turbo");
+      formData.append("response_format", "verbose_json");
+
+      const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${state.groqKey}` },
+        body: formData
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `Whisper HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const text = (data.text || "").trim();
+
+      // 由 segments[].avg_logprob 換算 0-100 語音清晰度參考指數
+      let clarity = null;
+      let noSpeechHigh = false;
+      if (Array.isArray(data.segments) && data.segments.length > 0) {
+        const avgLog = data.segments.reduce((s, seg) => s + (seg.avg_logprob ?? -0.35), 0) / data.segments.length;
+        const avgNoSpeech = data.segments.reduce((s, seg) => s + (seg.no_speech_prob ?? 0), 0) / data.segments.length;
+        clarity = Math.round(Math.max(40, Math.min(99, Math.exp(avgLog) * 100)));
+        if (avgNoSpeech > 0.72) noSpeechHigh = true;
+      }
+
+      return { text, clarity, duration: data.duration || null, noSpeechHigh };
+    }
+
+    /* ===== 主對話錄音：支援 Web Speech API 與 Groq Whisper ===== */
+    function setRecordingUI(active, labelText = "") {
+      state.isRecording = active;
+      if (active) {
+        $("micBtn").classList.add("recording");
+        $("micBtnIcon").innerHTML = `<span class="wave-bars"><span></span><span></span><span></span><span></span></span>`;
+        $("micBtnLabel").textContent = labelText || "聆聽中…按此停止並送出";
+      } else {
+        clearInterval(state.recordTimerInterval);
+        $("micBtn").classList.remove("recording");
+        $("micBtnIcon").textContent = "🎙️";
+        $("micBtnLabel").textContent = state.sttEngine === "whisper"
+          ? "按下錄音（Groq Whisper）"
+          : "按下開始說英文";
+      }
+    }
+
+    function stopAllRecordings() {
+      if (state.recognition) {
+        try { state.recognition.onend = null; state.recognition.onerror = null; state.recognition.stop(); } catch (_) {}
+        state.recognition = null;
+      }
+      if (state.mediaRecorder) {
+        try {
+          state.mediaRecorder.onstop = null;
+          if (state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop();
+        } catch (_) {}
+        state.mediaRecorder = null;
+      }
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach((t) => t.stop());
+        state.mediaStream = null;
+      }
+      if (state.shadowRecObj) {
+        try { state.shadowRecObj.onend = null; state.shadowRecObj.onerror = null; state.shadowRecObj.stop(); } catch (_) {}
+        state.shadowRecObj = null;
+      }
+      if (state.shadowMediaRecorder) {
+        try {
+          state.shadowMediaRecorder.onstop = null;
+          if (state.shadowMediaRecorder.state !== "inactive") state.shadowMediaRecorder.stop();
+        } catch (_) {}
+        state.shadowMediaRecorder = null;
+      }
+      if (state.shadowMediaStream) {
+        state.shadowMediaStream.getTracks().forEach((t) => t.stop());
+        state.shadowMediaStream = null;
+      }
+      state.shadowRecording = false;
+      setRecordingUI(false);
+    }
+
+    function startWebSpeechListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showStudioAlert("info", "目前瀏覽器不支援 Web Speech API（建議 Chrome / Edge）。你也可以切換為 Groq Whisper 或直接打字練習！");
+        $("textInput").focus();
+        return;
+      }
+
+      cancelSpeech();
+      const rec = new SpeechRec();
+      // 免手動連續對講模式使用 continuous=false，講完自然停頓就會自動結束並送出
+      rec.continuous = !state.handsfree;
+      rec.interimResults = true;
+      rec.lang = $("accentSelect").value || "en-US";
+
+      let finalTranscript = "";
+      state.recognition = rec;
+
+      rec.onstart = () => {
+        state.recordStartTime = Date.now();
+        finalTranscript = "";
+        setRecordingUI(true, state.handsfree ? "🔁 連續對講收音中（講完停頓自動送出）" : "聆聽中…按此停止並送出");
+        $("liveTranscript").textContent = state.handsfree ? "請開口說英文，講完停頓 1.5 秒即自動送出…" : "請直接開口說英文…";
+      };
+
+      rec.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += piece + " ";
+          else interim += piece;
+        }
+        const combined = (finalTranscript + interim).trim();
+        $("liveTranscript").textContent = combined || "聆聽中…";
+        $("textInput").value = combined;
+      };
+
+      rec.onerror = (event) => {
+        setRecordingUI(false);
+        if (event.error === "not-allowed") {
+          state.handsfree = false;
+          syncHandsfreeUI();
+          showStudioAlert("info", "麥克風權限被拒絕。請允許瀏覽器使用麥克風，或直接在下方打字練習！");
+        } else if (event.error === "no-speech" && state.handsfree) {
+          $("liveTranscript").textContent = "剛才沒聽到聲音，按一下麥克風可繼續連續對講。";
+        } else if (event.error !== "no-speech" && event.error !== "aborted") {
+          showStudioAlert("info", `語音辨識中斷（${event.error}），你仍可直接打字送出。`);
+        }
+      };
+
+      rec.onend = () => {
+        const spoken = $("textInput").value.trim();
+        const elapsedSec = state.recordStartTime ? Math.max(1.2, (Date.now() - state.recordStartTime) / 1000) : null;
+        const wasRec = state.isRecording;
+        setRecordingUI(false);
+        if (wasRec && spoken) {
+          handleUserSubmit(spoken, "webspeech", elapsedSec, null);
+        }
+      };
+
+      try { rec.start(); } catch (_) { setRecordingUI(false); }
+    }
+
+    async function startWhisperRecording() {
+      if (!state.groqKey) {
+        showStudioAlert("info", "使用 Groq Whisper 高精準收音需要先在右上角「⚙️ AI 設定」填入你的 Groq API Key！目前已為你切回免費 Web Speech 引擎。");
+        state.sttEngine = "webspeech";
+        $("sttEngineSelect").value = "webspeech";
+        setRecordingUI(false);
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showStudioAlert("info", "此環境不支援麥克風錄音，請改用 Chrome / Edge 或直接打字輸入。");
+        return;
+      }
+
+      cancelSpeech();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.mediaStream = stream;
+        const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+        const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        state.mediaRecorder = mr;
+        state.audioChunks = [];
+        state.recordStartTime = Date.now();
+
+        mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.audioChunks.push(e.data); };
+
+        mr.onstop = async () => {
+          const elapsedSec = Math.max(0.5, (Date.now() - state.recordStartTime) / 1000);
+          if (state.mediaStream) {
+            state.mediaStream.getTracks().forEach((t) => t.stop());
+            state.mediaStream = null;
+          }
+          setRecordingUI(false);
+
+          const blob = new Blob(state.audioChunks, { type: mr.mimeType || "audio/webm" });
+          // 防呆：避免過短靜音觸發 Whisper 幻覺（例如自動吐出 "Thank you."）
+          if (elapsedSec < 0.7 || blob.size < 1600) {
+            $("liveTranscript").textContent = "錄音時間過短，請至少說 1 秒以上的完整英文句子。";
+            return;
+          }
+
+          $("liveTranscript").textContent = "⚡ 正在透過 Groq Whisper (whisper-large-v3-turbo) 轉錄語音…";
+          $("micBtn").disabled = true;
+          try {
+            const res = await transcribeWithGroqWhisper(blob);
+            $("micBtn").disabled = false;
+            if (!res.text || res.noSpeechHigh) {
+              $("liveTranscript").textContent = "沒有偵測到清晰英文語音，請再試一次。";
+              return;
+            }
+            $("textInput").value = res.text;
+            $("liveTranscript").textContent = `⚡ Whisper 辨識完成：${res.text}`;
+            handleUserSubmit(res.text, "whisper", res.duration || elapsedSec, res.clarity);
+          } catch (err) {
+            $("micBtn").disabled = false;
+            showStudioAlert("error", `Groq Whisper 轉錄失敗（${escapeHtml(err.message)}），可先改用 Web Speech 或打字模式。`);
+            $("liveTranscript").textContent = "Whisper 轉錄失敗，請重試或切換引擎。";
+          }
+        };
+
+        mr.start();
+        setRecordingUI(true, "⚡ Whisper 錄音中 00:00（按此停止送出）");
+        $("liveTranscript").textContent = "⚡ 正在錄製高音質語音，講完請再按一次紅色按鈕送出辨識…";
+        state.recordTimerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - state.recordStartTime) / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+          const ss = String(sec % 60).padStart(2, "0");
+          $("micBtnLabel").textContent = `⚡ Whisper 錄音中 ${mm}:${ss}（按此停止）`;
+        }, 500);
+      } catch (err) {
+        showStudioAlert("info", "無法啟用麥克風（請確認已允許麥克風權限），或直接打字練習！");
+        setRecordingUI(false);
+      }
+    }
+
+    function toggleMainRecording() {
+      if (state.isBusy) return;
+      if (state.isRecording) {
+        if (state.sttEngine === "whisper" && state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
+          state.mediaRecorder.stop();
+        } else if (state.recognition) {
+          state.recognition.stop();
+        }
+        return;
+      }
+      if (state.sttEngine === "whisper") startWhisperRecording();
+      else startWebSpeechListening();
+    }
+
+    function syncHandsfreeUI() {
+      $("handsfreeToggle").checked = state.handsfree;
+      $("handsfreeLabel").classList.toggle("active", state.handsfree);
+      $("handsfreeText").textContent = state.handsfree ? "🔁 免手動連續對講：開" : "🔁 免手動連續對講：關";
+    }
+
+    /* ===== 頂部模式與統計同步 ===== */
+    function updateModeUI() {
+      const pill = $("modeStatusBtn");
+      const text = $("modeStatusText");
+      if (state.groqKey) {
+        pill.classList.add("live");
+        text.textContent = `Groq AI 即時模式 (${state.groqModel.split("/").pop()})`;
+      } else {
+        pill.classList.remove("live");
+        text.textContent = "離線體驗模式（免 Key）";
+      }
+      $("phraseCountBadge").textContent = state.phrases.length;
+      $("statPhrases").textContent = state.phrases.length;
+      $("statTurns").textContent = state.totalTurns;
+    }
+
+    /* ===== 首頁卡片渲染 ===== */
+    function renderScenarioGrid() {
+      const grid = $("scenarioGrid");
+      grid.innerHTML = SCENARIOS.map((sc) => `
+        <article class="scenario-card ${sc.featured ? "featured" : ""}" data-scenario="${sc.id}" tabindex="0" role="button">
+          <div class="scenario-img-wrap">
+            <img src="${sc.image}" alt="${escapeHtml(sc.title)}" loading="lazy" />
+            <span class="level-tag ${sc.featured ? "accent" : ""}">${sc.featured ? "✨ NEW · 不限輪數" : "CEFR " + sc.level}</span>
+            <span class="category-tag">${sc.category}</span>
+          </div>
+          <div class="scenario-body">
+            <div class="scenario-title">${escapeHtml(sc.title)}</div>
+            <div class="scenario-en">${escapeHtml(sc.enTitle)}</div>
+            <p class="scenario-desc">${escapeHtml(sc.missionDesc)}</p>
+            <div class="scenario-footer">
+              <span>對話角色：${escapeHtml(sc.partnerName)}</span>
+              <span>${sc.featured ? "開始自由暢聊 →" : "開始演練 →"}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".scenario-card").forEach((card) => {
+        const go = () => openScenario(card.dataset.scenario);
+        card.addEventListener("click", go);
+        card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+    }
+
+    /* ===== 進入練習室 ===== */
+    function openScenario(scenarioId, customTopicOverride = "") {
+      const sc = SCENARIOS.find((s) => s.id === scenarioId);
+      if (!sc) return;
+
+      cancelSpeech();
+      stopAllRecordings();
+      state.currentScenario = sc;
+      state.customTopic = sc.isFreeTalk ? customTopicOverride.trim() : "";
+      state.messages = [];
+      state.userTurnsCount = 0;
+      state.missionsDone = [false, false, false];
+      state.selectedMsgId = null;
+      state.isBusy = false;
+      state.shadowActive = false;
+      state.shadowResult = null;
+
+      $("homeView").classList.add("hidden");
+      $("studioView").classList.remove("hidden");
+      $("hintDrawer").classList.add("hidden");
+      $("freeTalkBar").classList.toggle("hidden", !sc.isFreeTalk);
+      if (sc.isFreeTalk) $("customTopicInput").value = state.customTopic;
+      hideStudioAlert();
+
+      $("studioSceneImg").src = sc.image;
+      $("studioTitle").textContent = `${sc.title} · ${sc.enTitle}`;
+      $("studioMissionDesc").textContent = state.customTopic
+        ? `目前自訂話題：${state.customTopic}`
+        : sc.missionDesc;
+      $("textInput").value = "";
+      $("liveTranscript").textContent = "準備好了！按麥克風開口說英文，或在下方輸入送出。";
+
+      // 若是自由聊天，預設推薦開啟免手動提示，但不強制
+      renderMissions();
+      renderTestChips();
+      renderEmptyCoach();
+
+      let openEn = sc.opening.en;
+      let openZh = sc.opening.zh;
+      if (sc.isFreeTalk && state.customTopic) {
+        openEn = `Awesome! Let's chat about "${state.customTopic}". To kick things off, what's the first thing that comes to your mind about this topic?`;
+        openZh = `太棒了！我們就來聊聊「${state.customTopic}」吧。首先，提到這個主題你腦中第一個浮現的想法是什麼呢？`;
+      }
+
+      state.messages.push({ id: "msg-open", role: "ai", en: openEn, zh: openZh, showZh: false });
+      renderChat();
+      updateTurnCounter();
+      updateHintContent();
+      setRecordingUI(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderMissions() {
+      const sc = state.currentScenario;
+      if (!sc) return;
+      $("missionList").innerHTML = sc.missions.map((m, idx) => `
+        <span class="mission-chip ${state.missionsDone[idx] ? "done" : ""}">
+          ${state.missionsDone[idx] ? "✅" : "○"} ${escapeHtml(m)}
+        </span>
+      `).join("");
+    }
+
+    function renderTestChips() {
+      const sc = state.currentScenario;
+      const wrap = $("testChipsWrap");
+      wrap.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">一鍵測試情境：</span>` +
+        sc.testSamples.map((s, idx) => `
+          <button class="test-chip" data-sample-idx="${idx}" title="${escapeHtml(s.text)}">🧪 ${escapeHtml(s.label)}</button>
+        `).join("");
+
+      wrap.querySelectorAll(".test-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sample = sc.testSamples[parseInt(btn.dataset.sampleIdx, 10)];
+          $("textInput").value = sample.text;
+          $("textInput").focus();
+          showToast(`已填入「${sample.label}」測試句，按送出即可檢視回饋`);
+        });
+      });
+    }
+
+    function updateTurnCounter() {
+      const sc = state.currentScenario;
+      $("turnCounter").textContent = sc && sc.isFreeTalk
+        ? `自由暢聊 · 第 ${state.userTurnsCount} 輪`
+        : `第 ${state.userTurnsCount} / 4 輪`;
+    }
+
+    function updateHintContent() {
+      const sc = state.currentScenario;
+      if (!sc) return;
+      const idx = Math.min(state.userTurnsCount, sc.hints.length - 1);
+      const hint = sc.hints[idx];
+      $("hintStarters").innerHTML = hint.starters.map((st) => `
+        <div class="hint-starter-btn">
+          <span style="flex:1;">"${escapeHtml(st)}"</span>
+          <span style="display:flex;gap:5px;">
+            <button class="mini-btn" data-speak="${escapeHtml(st)}">🔊 聽</button>
+            <button class="mini-btn" data-fill="${escapeHtml(st)}">套用</button>
+          </span>
+        </div>
+      `).join("");
+      $("hintVocab").textContent = hint.vocab;
+
+      $("hintStarters").querySelectorAll("[data-speak]").forEach((b) => {
+        b.addEventListener("click", () => speakText(b.dataset.speak));
+      });
+      $("hintStarters").querySelectorAll("[data-fill]").forEach((b) => {
+        b.addEventListener("click", () => {
+          $("textInput").value = b.dataset.fill;
+          $("textInput").focus();
+          $("hintDrawer").classList.add("hidden");
+        });
+      });
+    }
+
+    /* ===== 對話渲染 ===== */
+    function renderChat() {
+      const box = $("chatBox");
+      const sc = state.currentScenario;
+      box.innerHTML = state.messages.map((m) => {
+        if (m.role === "ai") {
+          return `
+            <div class="msg ai">
+              <div class="msg-sender">${escapeHtml(sc.partnerName)}</div>
+              <div class="msg-bubble">
+                <div>${escapeHtml(m.en)}</div>
+                ${m.showZh ? `<div class="msg-zh">${escapeHtml(m.zh)}</div>` : ""}
+              </div>
+              <div class="msg-tools">
+                <button class="mini-btn" data-tts="${escapeHtml(m.en)}">🔊 聽發音</button>
+                <button class="mini-btn" data-toggle-zh="${m.id}">${m.showZh ? "隱藏翻譯" : "譯 顯示中文"}</button>
+              </div>
+            </div>
+          `;
+        }
+        const isSel = state.selectedMsgId === m.id;
+        return `
+          <div class="msg user">
+            <div class="msg-sender">你（點擊氣泡可回看該輪診斷）</div>
+            <div class="msg-bubble ${isSel ? "selected" : ""}" data-select-msg="${m.id}">
+              ${escapeHtml(m.en)}
+            </div>
+            <div class="msg-tools">
+              <span class="meta-tag">${escapeHtml(m.meta)}</span>
+              ${m.feedback ? `<span class="meta-tag" style="background:var(--sage-light);color:#245242;">均分 ${m.feedback.avgScore}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-tts]").forEach((btn) => {
+        btn.addEventListener("click", () => speakText(btn.dataset.tts));
+      });
+      box.querySelectorAll("[data-toggle-zh]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = state.messages.find((x) => x.id === btn.dataset.toggleZh);
+          if (target) { target.showZh = !target.showZh; renderChat(); }
+        });
+      });
+      box.querySelectorAll("[data-select-msg]").forEach((bub) => {
+        bub.addEventListener("click", () => {
+          const target = state.messages.find((x) => x.id === bub.dataset.selectMsg);
+          if (target && target.feedback) {
+            state.selectedMsgId = target.id;
+            state.shadowActive = false;
+            state.shadowResult = null;
+            renderChat();
+            renderCoachFeedback(target.en, target.feedback);
+          }
+        });
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showStudioAlert(type, htmlMsg) {
+      const el = $("studioAlert");
+      el.className = `inline-alert ${type}`;
+      el.innerHTML = `<span>${htmlMsg}</span><button class="mini-btn" onclick="document.getElementById('studioAlert').classList.add('hidden')">關閉</button>`;
+      el.classList.remove("hidden");
+    }
+
+    function hideStudioAlert() { $("studioAlert").classList.add("hidden"); }
+
+    /* ===== 核心送出流程 ===== */
+    async function handleUserSubmit(rawText, inputType = "text", durationSec = null, whisperClarity = null) {
+      const text = rawText.trim();
+      if (!text || state.isBusy) return;
+
+      hideStudioAlert();
+      $("hintDrawer").classList.add("hidden");
+      $("textInput").value = "";
+      state.isBusy = true;
+      state.shadowActive = false;
+      state.shadowResult = null;
+      $("sendTextBtn").disabled = true;
+      $("micBtn").disabled = true;
+
+      const words = text.split(/\s+/).filter(Boolean).length;
+      const wpm = (inputType !== "text" && durationSec) ? Math.round((words / durationSec) * 60) : null;
+
+      let meta = `⌨️ 打字 · ${words} 字`;
+      if (inputType === "whisper") {
+        meta = `⚡ Whisper · ${words} 字${wpm ? ` · ${wpm} WPM` : ""}${whisperClarity ? ` · 語音清晰度 ${whisperClarity}%` : ""}`;
+      } else if (inputType === "webspeech") {
+        meta = `🎙️ 語音 · ${words} 字${wpm ? ` · ${wpm} WPM` : ""}`;
+      }
+
+      const userMsgId = "msg-u-" + Date.now();
+      const userMsg = { id: userMsgId, role: "user", en: text, meta, feedback: null };
+      state.messages.push(userMsg);
+      state.selectedMsgId = userMsgId;
+      renderChat();
+
+      $("coachEngineBadge").textContent = state.groqKey ? "Groq AI 分析中…" : "離線分析中…";
+      $("coachPanelBody").innerHTML = `
+        <div class="loading-box">
+          <div class="spinner"></div>
+          <div>${state.groqKey ? `正在透過 Groq (${state.groqModel.split("/").pop()}) 診斷口說表達…` : "正在進行語速、關鍵字與道地句型分析…"}</div>
+        </div>
+      `;
+
+      let result = null;
+      let engineLabel = "";
+
+      if (state.groqKey) {
+        try {
+          result = await callGroqCoach(text);
+          engineLabel = `Groq · ${state.groqModel.split("/").pop()}`;
+        } catch (err) {
+          console.error(err);
+          showStudioAlert("error", `Groq API 呼叫失敗（${escapeHtml(err.message)}），已自動切換為「離線體驗模式」完成診斷！`);
+          result = analyzeOfflineUtterance(text, wpm);
+          engineLabel = "離線備援引擎";
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 380));
+        result = analyzeOfflineUtterance(text, wpm);
+        engineLabel = "離線體驗引擎";
+      }
+
+      result.avgScore = Math.round((result.scores.fluency + result.scores.grammar + result.scores.naturalness) / 3);
+      result.engineLabel = engineLabel;
+      result.whisperClarity = whisperClarity;
+      userMsg.feedback = result;
+
+      state.userTurnsCount += 1;
+      state.totalTurns += 1;
+      localStorage.setItem(STORAGE_KEYS.totalTurns, String(state.totalTurns));
+
+      const progressCount = Math.min(3, Math.max(state.userTurnsCount, result.mission_progress || 0));
+      for (let i = 0; i < progressCount; i++) state.missionsDone[i] = true;
+
+      state.messages.push({
+        id: "msg-a-" + Date.now(),
+        role: "ai",
+        en: result.partner_reply,
+        zh: result.partner_reply_zh,
+        showZh: false
+      });
+
+      state.isBusy = false;
+      $("sendTextBtn").disabled = false;
+      $("micBtn").disabled = false;
+
+      renderMissions();
+      updateTurnCounter();
+      updateHintContent();
+      updateModeUI();
+      renderChat();
+      renderCoachFeedback(text, result);
+
+      // 朗讀 AI 回覆；若開啟「免手動連續對講」，唸完自動接續開麥克風！
+      speakText(result.partner_reply, {
+        onEnd: () => {
+          if (state.handsfree && !state.isBusy && !$("studioView").classList.contains("hidden") && !state.shadowActive && !state.shadowRecording) {
+            setTimeout(() => {
+              if (state.handsfree && !state.isBusy && !state.isRecording && !state.shadowActive && !state.shadowRecording) {
+                startWebSpeechListening();
+              }
+            }, 420);
+          }
+        }
+      });
+    }
+
+    /* ===== Groq LLM 即時口說教練 ===== */
+    async function callGroqCoach(userUtterance) {
+      const sc = state.currentScenario;
+      const persona = $("personaSelect").value;
+      const personaRule = persona === "strict"
+        ? "Tone: Strict, professional IELTS/TOEFL speaking examiner. Be direct about grammar flaws and deduct points rigorously."
+        : "Tone: Warm, encouraging speaking coach. Praise effort first, then give clear, actionable upgrades.";
+
+      const historyText = state.messages
+        .slice(-10)
+        .map((m) => `${m.role === "ai" ? sc.partnerName : "Learner"}: ${m.en}`)
+        .join("\n");
+
+      const topicClause = sc.isFreeTalk
+        ? `Mode: Open Free-Talk Conversation. Topic: "${state.customTopic || "Casual everyday small talk (follow whatever the learner brings up)"}". Keep the conversation lively, natural, and responsive to whatever the user says.`
+        : `Scenario: ${sc.enTitle} (${sc.title}). Scenario Missions: ${sc.missions.join("; ")}.`;
+
+      const systemPrompt = `You are SpeakCraft, an expert English speaking coach AND conversation partner for Taiwanese university learners.
+${topicClause}
+Your Character: ${sc.partnerName}.
+${personaRule}
+
+CRITICAL RULES:
+1. Respond ONLY with a valid JSON object matching the exact schema below.
+2. "better_version" MUST be a natural, idiomatic native-English rewrite of ONLY what the Learner just said (NEVER rewrite your own reply!). If the Learner mixed Chinese and English or spoke 1-2 words, translate/expand their intended meaning into a complete natural English sentence.
+3. "partner_reply" should stay in character as ${sc.partnerName}: 1-2 concise conversational sentences plus 1 engaging follow-up question so the conversation flows smoothly.
+4. "partner_reply_zh", "chinese_feedback", and key_phrases "zh" MUST be strictly in Traditional Chinese (台灣繁體中文與慣用語，例如：外帶、點餐、道地、口說；絕不可出現簡體字).
+5. Score realistically from 35 to 98. Deduct 10-15 points in grammar for article/verb errors (e.g., "a iced", "I very like", "agree you"); give low fluency (<55) for 1-3 word answers or Chinese-mixed utterances.
+
+JSON SCHEMA:
+{
+  "partner_reply": "string",
+  "partner_reply_zh": "string (Traditional Chinese)",
+  "scores": { "fluency": 0-100, "grammar": 0-100, "naturalness": 0-100 },
+  "better_version": "string (rewritten learner sentence in natural English)",
+  "chinese_feedback": "string (2-3 sentences in Traditional Chinese)",
+  "key_phrases": [
+    { "en": "short useful phrase", "zh": "繁體中文意思" }
+  ],
+  "mission_progress": 1-3
+}`;
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${state.groqKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: state.groqModel,
+          temperature: 0.5,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: `Recent dialogue:\n${historyText}\n\nLatest learner utterance to evaluate and reply to:\n"${userUtterance}"` }
+          ]
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const rawContent = data?.choices?.[0]?.message?.content;
+      if (!rawContent) throw new Error("模型未回傳內容");
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawContent);
+      } catch (_) {
+        const cleaned = rawContent.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error("模型回傳非 JSON 格式");
+        parsed = JSON.parse(match[0]);
+      }
+      const clamp = (n, fallback) => {
+        const num = Number(n);
+        return Number.isFinite(num) ? Math.max(30, Math.min(99, Math.round(num))) : fallback;
+      };
+
+      return {
+        partner_reply: parsed.partner_reply || "That's interesting! Could you tell me a bit more?",
+        partner_reply_zh: parsed.partner_reply_zh || "真有趣！可以再多跟我分享一點嗎？",
+        scores: {
+          fluency: clamp(parsed?.scores?.fluency, 78),
+          grammar: clamp(parsed?.scores?.grammar, 76),
+          naturalness: clamp(parsed?.scores?.naturalness, 75)
+        },
+        better_version: parsed.better_version || userUtterance,
+        chinese_feedback: parsed.chinese_feedback || "表達意思很清楚，建議多嘗試使用情境中的慣用句型讓語氣更自然！",
+        key_phrases: Array.isArray(parsed.key_phrases) && parsed.key_phrases.length
+          ? parsed.key_phrases.slice(0, 3)
+          : [{ en: "natural phrasing", zh: "道地說法" }],
+        mission_progress: clamp(parsed.mission_progress, state.userTurnsCount + 1)
+      };
+    }
+
+    /* ===== 離線智慧分析引擎 ===== */
+    function analyzeOfflineUtterance(text, wpm) {
+      const sc = state.currentScenario;
+      const turnIdx = sc.isFreeTalk
+        ? state.userTurnsCount % sc.offlineTurns.length
+        : Math.min(state.userTurnsCount, sc.offlineTurns.length - 1);
+      const script = sc.offlineTurns[turnIdx];
+      const persona = $("personaSelect").value;
+      const lower = text.toLowerCase();
+      const words = text.split(/\s+/).filter(Boolean);
+      const hasChinese = /[\u4e00-\u9fff]/.test(text);
+
+      const issues = [];
+      let grammar = 84;
+      let naturalness = 80;
+      let fluency = words.length >= 9 ? 86 : words.length >= 5 ? 76 : 56;
+
+      if (hasChinese) {
+        issues.push("偵測到中英夾雜：遇到不會的詞時，可以先用簡單英文描述（例如用 chewy 取代 Q 彈、iced latte 取代冰拿鐵），保持全英文思考節奏。");
+        grammar -= 22;
+        fluency -= 14;
+        naturalness -= 18;
+      }
+      if (words.length <= 3) {
+        issues.push(`回答偏短（僅 ${words.length} 個字）：真實對話中建議加上完整主詞動詞或補充一個原因細節，互動會更自然！`);
+        fluency = Math.min(fluency, 55);
+        naturalness -= 12;
+      }
+      if (/\ba\s+(iced|apple|orange|oat|english|hour)/i.test(lower)) {
+        issues.push("冠詞小提醒：母音發音開頭的字前面要用 an（例如 an iced latte），而非 a。");
+        grammar -= 12;
+      }
+      if (/\bi\s+want\b/i.test(lower)) {
+        issues.push("語氣升級：在點餐或正式場合，用 \"Could I get...\" 或 \"I'd like...\" 會比直接說 \"I want\" 更有禮貌道地。");
+        naturalness -= 8;
+      }
+      if (/\btake\s*out\b/i.test(lower) && sc.id === "cafe") {
+        issues.push("道地用字：咖啡廳說外帶，母語者最常講 \"to go\"（內用是 \"for here\"）。");
+        naturalness -= 7;
+      }
+      if (/\b(very\s+like|very\s+busy|very\s+tired|agree\s+you|come\s+here\s+to\s+play|live\s+in\s+hotel|do\s+ppt|many\s+homework|qq)\b/i.test(lower)) {
+        issues.push("典型中式英文修正：注意漏掉 be 動詞（I'm pretty busy）、不可數名詞 homework 要用 a lot of homework，或用 chewy 取代 QQ、on vacation 取代 come to play。");
+        grammar -= 15;
+        naturalness -= 14;
+      }
+
+      const hits = sc.keywords.filter((k) => lower.includes(k)).length;
+      if (hits >= 3) { naturalness = Math.min(95, naturalness + 9); fluency = Math.min(94, fluency + 5); }
+      if (/\b(could i|i'd like|would you|building on|passionate|definitely|sounds like|looking forward|hectic)\b/i.test(lower)) {
+        naturalness = Math.min(96, naturalness + 7);
+        grammar = Math.min(95, grammar + 5);
+      }
+      if (persona === "strict") { fluency -= 4; grammar -= 4; naturalness -= 4; }
+
+      const clamp = (v) => Math.max(40, Math.min(96, Math.round(v)));
+      fluency = clamp(fluency);
+      grammar = clamp(grammar);
+      naturalness = clamp(naturalness);
+
+      let feedbackZh = issues.length > 0
+        ? issues.slice(0, 2).join(" ")
+        : (persona === "strict"
+          ? "句型結構與情境用字相當準確！若想往母語高階邁進，可進一步加入轉折語或個人觀點細節。"
+          : "這句講得非常自然流暢！建議按下方「🎤 跟著唸一遍」把道地句型唸順，再收進句型本。");
+      if (wpm) feedbackZh += `（本次語速約 ${wpm} WPM，母語日常會話約落在 110–150 WPM。）`;
+
+      let better = script.betterFallback;
+      if (issues.length === 0 && words.length >= 9) {
+        better = text.charAt(0).toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? "" : ".");
+      }
+
+      return {
+        partner_reply: script.en,
+        partner_reply_zh: script.zh,
+        scores: { fluency, grammar, naturalness },
+        better_version: better,
+        chinese_feedback: feedbackZh,
+        key_phrases: script.phrases,
+        mission_progress: Math.min(3, state.userTurnsCount + 1)
+      };
+    }
+
+    /* ===== 跟讀發音檢核 (Shadowing Mode：逐字可懂度比對 + 發音嘴型提示) ===== */
+    function normalizeWord(w) {
+      return w.toLowerCase().replace(/[^a-z0-9']/g, "");
+    }
+
+    function expandContractions(str) {
+      return str
+        .replace(/\bi'd\b/gi, "i would")
+        .replace(/\bi'm\b/gi, "i am")
+        .replace(/\bi'll\b/gi, "i will")
+        .replace(/\bi've\b/gi, "i have")
+        .replace(/\bit's\b/gi, "it is")
+        .replace(/\bthat's\b/gi, "that is")
+        .replace(/\bthat'll\b/gi, "that will")
+        .replace(/\bhere's\b/gi, "here is")
+        .replace(/\byou've\b/gi, "you have")
+        .replace(/\bdon't\b/gi, "do not")
+        .replace(/\bcan't\b/gi, "cannot");
+    }
+
+    function evaluateShadowing(targetSentence, spokenSentence, whisperClarity = null) {
+      const targetRawWords = targetSentence.trim().split(/\s+/).filter(Boolean);
+      const spokenNormSet = new Set(
+        expandContractions(spokenSentence).split(/\s+/).map(normalizeWord).filter(Boolean)
+      );
+      const spokenRawSet = new Set(
+        spokenSentence.split(/\s+/).map(normalizeWord).filter(Boolean)
+      );
+
+      let hitCount = 0;
+      const missedWords = [];
+      const wordResults = targetRawWords.map((raw) => {
+        const clean = normalizeWord(raw);
+        const expandedParts = expandContractions(clean).split(/\s+/).filter(Boolean);
+        const matched = !clean
+          || spokenRawSet.has(clean)
+          || spokenNormSet.has(clean)
+          || (expandedParts.length > 1 && expandedParts.every((p) => spokenNormSet.has(p)));
+        if (matched) hitCount++;
+        else missedWords.push(clean);
+        return { raw, clean, matched };
+      });
+
+      const accuracy = targetRawWords.length ? Math.round((hitCount / targetRawWords.length) * 100) : 0;
+
+      // 針對漏唸／易誤聽單字生成台灣學習者常見發音嘴型提示
+      const tips = [];
+      if (missedWords.some((w) => /th/.test(w))) {
+        tips.push("偵測到含 th 單字未清楚辨識：唸 th 時記得將舌尖輕輕伸到上下齒間吹氣，避免唸成 s 或 d。");
+      }
+      if (missedWords.some((w) => /[vlr]/.test(w))) {
+        tips.push("含 v / l / r 的單字可放慢速度：唸 v 要上齒輕咬下唇震動，字尾 l 舌尖記得頂住上齒齦。");
+      }
+      if (missedWords.some((w) => /(ed|s)$/.test(w) && w.length > 3)) {
+        tips.push("字尾 -s / -ed 氣音容易被吞掉，刻意把字尾輕輕送出，語音辨識與外國人聽懂度會大幅提升！");
+      }
+      if (tips.length === 0) {
+        tips.push(accuracy >= 85
+          ? "發音可懂度非常高！多數單字都被清楚辨識，建議試著加快一點點語速練連音。"
+          : "點擊上方紅色單字可單獨聽 0.75x 慢速示範發音，把卡住的字拆開練兩次再整句唸一遍！");
+      }
+
+      return { targetSentence, spokenSentence, accuracy, whisperClarity, wordResults, tips };
+    }
+
+    async function runShadowingCapture(targetSentence) {
+      if (state.shadowRecording) {
+        if (state.shadowMediaRecorder && state.shadowMediaRecorder.state !== "inactive") {
+          state.shadowMediaRecorder.stop();
+        }
+        if (state.shadowRecObj) {
+          try { state.shadowRecObj.stop(); } catch (_) {}
+        }
+        return;
+      }
+
+      stopAllRecordings();
+      cancelSpeech();
+      state.shadowActive = true;
+      state.shadowTarget = targetSentence;
+      state.shadowResult = null;
+
+      // 若選 Whisper 且有 Key，優先用 Whisper（準確度＋清晰度最高！）
+      if (state.sttEngine === "whisper" && state.groqKey && navigator.mediaDevices?.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.shadowMediaStream = stream;
+          const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+          const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          state.shadowMediaRecorder = mr;
+          const chunks = [];
+          const startAt = Date.now();
+
+          mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          mr.onstop = async () => {
+            const elapsed = (Date.now() - startAt) / 1000;
+            stream.getTracks().forEach((t) => t.stop());
+            state.shadowRecording = false;
+            const box = $("shadowBoxContainer");
+            if (elapsed < 0.6) {
+              if (box) box.innerHTML = `<div class="shadow-box"><div class="shadow-header"><span>🎤 跟讀檢核</span></div><div style="font-size:12.5px;color:var(--danger);">錄音太短，請再試一次完整唸出句子！</div></div>`;
+              return;
+            }
+            if (box) box.innerHTML = `<div class="shadow-box"><div style="font-size:13px;color:var(--primary);font-weight:600;">⚡ 正在用 Groq Whisper 比對你的跟讀發音…</div></div>`;
+            try {
+              const res = await transcribeWithGroqWhisper(new Blob(chunks, { type: mr.mimeType || "audio/webm" }));
+              state.shadowResult = evaluateShadowing(targetSentence, res.text || "", res.clarity);
+              renderShadowBox();
+            } catch (err) {
+              if (box) box.innerHTML = `<div class="shadow-box"><div style="font-size:12.5px;color:var(--danger);">Whisper 跟讀分析失敗：${escapeHtml(err.message)}</div></div>`;
+            }
+          };
+
+          state.shadowRecording = true;
+          mr.start();
+          renderShadowBox();
+        } catch (_) {
+          showToast("無法存取麥克風，請檢查瀏覽器權限");
+        }
+        return;
+      }
+
+      // 否則使用 Web Speech API 進行即時跟讀
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast("此瀏覽器不支援語音辨識，建議使用 Chrome / Edge 或啟用 Groq Whisper");
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.lang = $("accentSelect").value || "en-US";
+      state.shadowRecObj = rec;
+      let captured = "";
+
+      rec.onstart = () => {
+        state.shadowRecording = true;
+        renderShadowBox();
+      };
+      rec.onresult = (e) => {
+        captured = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();
+        const liveEl = $("shadowLiveText");
+        if (liveEl) liveEl.textContent = captured || "請唸出上方綠色改寫句…";
+      };
+      rec.onerror = () => {
+        state.shadowRecording = false;
+        renderShadowBox();
+      };
+      rec.onend = () => {
+        state.shadowRecording = false;
+        if (captured) {
+          state.shadowResult = evaluateShadowing(targetSentence, captured, null);
+        }
+        renderShadowBox();
+      };
+      try { rec.start(); } catch (_) { state.shadowRecording = false; }
+    }
+
+    function renderShadowBox() {
+      const container = $("shadowBoxContainer");
+      if (!container) return;
+      if (!state.shadowActive) { container.innerHTML = ""; return; }
+
+      if (state.shadowRecording) {
+        container.innerHTML = `
+          <div class="shadow-box">
+            <div class="shadow-header">
+              <span>🔴 正在收音跟讀中（${state.sttEngine === "whisper" && state.groqKey ? "Groq Whisper" : "Web Speech"}）…</span>
+              <button class="btn btn-accent btn-sm" id="stopShadowBtn">⏹️ 唸完了，送出比對</button>
+            </div>
+            <div id="shadowLiveText" style="font-size:13px;color:var(--primary);font-weight:600;">請對著麥克風清楚唸出上方改寫句…</div>
+          </div>
+        `;
+        $("stopShadowBtn").addEventListener("click", () => runShadowingCapture(state.shadowTarget));
+        return;
+      }
+
+      const r = state.shadowResult;
+      if (!r) {
+        container.innerHTML = `<div class="shadow-box"><div style="font-size:12.5px;color:var(--text-muted);">未收到語音，請再點一次「🎤 跟著唸一遍」試試！</div></div>`;
+        return;
+      }
+
+      const badgeColor = r.accuracy >= 80 ? "#245242" : r.accuracy >= 60 ? "#8C5810" : "#9A2626";
+      container.innerHTML = `
+        <div class="shadow-box">
+          <div class="shadow-header">
+            <span>🎤 跟讀可懂度檢核結果</span>
+            <span style="color:${badgeColor};font-size:14px;">準確度 ${r.accuracy}%${r.whisperClarity ? ` · 清晰度 ${r.whisperClarity}%` : ""}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">系統聽到：<em>"${escapeHtml(r.spokenSentence)}"</em></div>
+          <div class="shadow-words">
+            ${r.wordResults.map((w) => `
+              <button class="shadow-word ${w.matched ? "hit" : "miss"}" data-slow-word="${escapeHtml(w.raw)}" title="${w.matched ? "發音清晰！" : "點擊聽 0.75x 慢速示範發音"}">
+                ${w.matched ? "✓" : "✕"} ${escapeHtml(w.raw)}
+              </button>
+            `).join("")}
+          </div>
+          <div class="shadow-tip">
+            <strong>💡 發音建議：</strong>${escapeHtml(r.tips.join(" "))}<br />
+            <span style="font-size:11px;opacity:0.85;">（說明：本檢核採語音辨識詞彙級可懂度比對，點擊任何單字可單獨聽 0.75x 慢速發音。）</span>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-slow-word]").forEach((btn) => {
+        btn.addEventListener("click", () => speakText(btn.dataset.slowWord, { rateOverride: 0.75 }));
+      });
+    }
+
+    /* ===== 右側診斷儀表板 ===== */
+    function renderEmptyCoach() {
+      $("coachEngineBadge").textContent = "等待第一輪回答";
+      $("coachPanelBody").innerHTML = `
+        <div class="empty-coach">
+          <div class="empty-coach-icon">🎧</div>
+          <p style="font-weight:700;color:var(--text);margin-bottom:6px;">先聽聽對方的開場，試著開口回答吧！</p>
+          <p style="font-size:13px;">送出第一句後，這裡會顯示三維度評分、道地改寫、跟讀發音檢核、繁體中文解析與實用詞彙。</p>
+        </div>
+      `;
+    }
+
+    function renderCoachFeedback(originalText, fb) {
+      $("coachEngineBadge").textContent = fb.engineLabel || "診斷完成";
+      const isSaved = state.phrases.some((p) => p.en.toLowerCase() === fb.better_version.toLowerCase());
+      const barColor = (score) => score >= 80 ? "#4D7C6B" : score >= 65 ? "#C98A2C" : "#C24141";
+
+      $("coachPanelBody").innerHTML = `
+        <div class="score-grid">
+          <div class="score-card">
+            <div class="score-val">${fb.scores.fluency}</div>
+            <div class="score-name">流暢度 Fluency</div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${fb.scores.fluency}%;background:${barColor(fb.scores.fluency)};"></div></div>
+          </div>
+          <div class="score-card">
+            <div class="score-val">${fb.scores.grammar}</div>
+            <div class="score-name">文法 Grammar</div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${fb.scores.grammar}%;background:${barColor(fb.scores.grammar)};"></div></div>
+          </div>
+          <div class="score-card">
+            <div class="score-val">${fb.scores.naturalness}</div>
+            <div class="score-name">道地度 Natural</div>
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:${fb.scores.naturalness}%;background:${barColor(fb.scores.naturalness)};"></div></div>
+          </div>
+        </div>
+
+        ${fb.whisperClarity ? `
+          <div style="background:var(--primary-light);border:1px solid rgba(31,78,95,0.2);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--primary);display:flex;justify-content:space-between;align-items:center;">
+            <span>⚡ <strong>Groq Whisper 語音清晰度參考</strong></span>
+            <strong>${fb.whisperClarity}%</strong>
+          </div>
+        ` : ""}
+
+        <div class="coach-card upgrade">
+          <div class="coach-card-label">
+            <span>✨ Better Way to Say It（道地改寫）</span>
+          </div>
+          <div class="compare-original">你說的：${escapeHtml(originalText)}</div>
+          <div class="compare-better">${escapeHtml(fb.better_version)}</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="speakBetterBtn">🔊 聽示範</button>
+            <button class="btn btn-sage btn-sm" id="shadowBetterBtn">🎤 跟著唸一遍（發音檢核）</button>
+            <button class="btn ${isSaved ? "btn-soft" : "btn-accent"} btn-sm" id="savePhraseBtn">
+              ${isSaved ? "✅ 已收藏" : "⭐ 收藏"}
+            </button>
+          </div>
+          <div id="shadowBoxContainer"></div>
+        </div>
+
+        <div class="coach-card">
+          <div class="coach-card-label"><span>📝 教練具體建議（繁體中文）</span></div>
+          <div class="coach-zh-note">${escapeHtml(fb.chinese_feedback)}</div>
+        </div>
+
+        <div class="coach-card">
+          <div class="coach-card-label"><span>🏷️ 本輪必學道地詞彙（點擊聽發音）</span></div>
+          <div class="phrase-tags">
+            ${fb.key_phrases.map((kp) => `
+              <button class="phrase-tag" data-speak-kp="${escapeHtml(kp.en)}">
+                <strong>${escapeHtml(kp.en)}</strong>
+                <span>${escapeHtml(kp.zh)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      $("speakBetterBtn").addEventListener("click", () => speakText(fb.better_version));
+      $("shadowBetterBtn").addEventListener("click", () => runShadowingCapture(fb.better_version));
+      $("savePhraseBtn").addEventListener("click", () => {
+        savePhraseToBook(fb.better_version, fb.chinese_feedback, state.currentScenario.title);
+        renderCoachFeedback(originalText, fb);
+      });
+      $("coachPanelBody").querySelectorAll("[data-speak-kp]").forEach((b) => {
+        b.addEventListener("click", () => speakText(b.dataset.speakKp));
+      });
+      renderShadowBox();
+    }
+
+    /* ===== 句型收藏本 ===== */
+    function savePhraseToBook(en, noteZh, scenarioTitle) {
+      if (state.phrases.some((p) => p.en.toLowerCase() === en.toLowerCase())) {
+        showToast("這句已經在收藏本裡囉！");
+        return;
+      }
+      state.phrases.unshift({
+        id: "p-" + Date.now(),
+        en,
+        noteZh,
+        scenario: scenarioTitle,
+        date: new Date().toLocaleDateString("zh-TW")
+      });
+      localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(state.phrases));
+      updateModeUI();
+      showToast("⭐ 已收藏至個人口說句型本！");
+    }
+
+    function renderPhrasebook() {
+      $("phrasebookCountText").textContent = `共收藏 ${state.phrases.length} 個道地句型`;
+      const list = $("phrasebookList");
+      if (!state.phrases.length) {
+        list.innerHTML = `<div style="text-align:center;padding:28px;color:var(--text-muted);font-size:13.5px;">目前還沒有收藏句型。開始練習後點擊「⭐ 收藏」，就能建立專屬複習筆記！</div>`;
+        return;
+      }
+      list.innerHTML = state.phrases.map((p) => `
+        <div class="phrasebook-item">
+          <div class="phrasebook-top">
+            <div class="phrasebook-en">${escapeHtml(p.en)}</div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="mini-btn" data-pb-speak="${escapeHtml(p.en)}">🔊</button>
+              <button class="mini-btn" data-pb-del="${p.id}">🗑️</button>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--text);">${escapeHtml(p.noteZh)}</div>
+          <div class="phrasebook-meta">來源情境：${escapeHtml(p.scenario)} · ${escapeHtml(p.date)}</div>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-pb-speak]").forEach((b) => {
+        b.addEventListener("click", () => speakText(b.dataset.pbSpeak));
+      });
+      list.querySelectorAll("[data-pb-del]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.phrases = state.phrases.filter((x) => x.id !== b.dataset.pbDel);
+          localStorage.setItem(STORAGE_KEYS.phrases, JSON.stringify(state.phrases));
+          updateModeUI();
+          renderPhrasebook();
+          showToast("已移除該句型");
+        });
+      });
+    }
+
+    function exportPhrasebook() {
+      if (!state.phrases.length) { showToast("收藏本目前是空的喔！"); return; }
+      const lines = [
+        "=== SpeakCraft 個人英語口說句型複習筆記 ===",
+        `匯出時間：${new Date().toLocaleString("zh-TW")}`,
+        ""
+      ];
+      state.phrases.forEach((p, i) => {
+        lines.push(`${i + 1}. ${p.en}`);
+        lines.push(`   [解析] ${p.noteZh}`);
+        lines.push(`   [情境] ${p.scenario} (${p.date})`);
+        lines.push("");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SpeakCraft_口說句型筆記.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("📥 已匯出複習筆記！");
+    }
+
+    /* ===== 本次練習總評 ===== */
+    function openSummaryModal() {
+      const userMsgs = state.messages.filter((m) => m.role === "user" && m.feedback);
+      const body = $("summaryBody");
+      if (!userMsgs.length) {
+        body.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:18px 0;">至少完成 1 輪口說對話後再來產生總評報告吧！</p>`;
+        openModal("summaryModal");
+        return;
+      }
+
+      const avg = (key) => Math.round(userMsgs.reduce((acc, m) => acc + m.feedback.scores[key], 0) / userMsgs.length);
+      const fAvg = avg("fluency");
+      const gAvg = avg("grammar");
+      const nAvg = avg("naturalness");
+      const overall = Math.round((fAvg + gAvg + nAvg) / 3);
+      const totalWords = userMsgs.reduce((acc, m) => acc + m.en.split(/\s+/).filter(Boolean).length, 0);
+
+      body.innerHTML = `
+        <div style="text-align:center;background:var(--primary-light);border-radius:14px;padding:18px;">
+          <div style="font-size:13px;font-weight:700;color:var(--primary);">${escapeHtml(state.currentScenario.title)} · 綜合表現</div>
+          <div style="font-size:42px;font-weight:800;color:var(--primary);line-height:1.15;margin:4px 0;">${overall} <span style="font-size:16px;">/ 100</span></div>
+          <div style="font-size:13px;color:var(--text-muted);">完成 ${userMsgs.length} 輪對話 · 累計輸出 ${totalWords} 個英文單字</div>
+        </div>
+
+        <div class="score-grid">
+          <div class="score-card"><div class="score-val">${fAvg}</div><div class="score-name">平均流暢度</div></div>
+          <div class="score-card"><div class="score-val">${gAvg}</div><div class="score-name">平均文法</div></div>
+          <div class="score-card"><div class="score-val">${nAvg}</div><div class="score-name">平均道地度</div></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13.5px;font-weight:800;color:var(--primary);">✨ 本次必收道地升級句：</div>
+          ${userMsgs.map((m, idx) => `
+            <div class="phrasebook-item">
+              <div style="font-size:12px;color:var(--text-muted);">第 ${idx + 1} 輪原句：${escapeHtml(m.en)}</div>
+              <div class="phrasebook-en">→ ${escapeHtml(m.feedback.better_version)}</div>
+              <div style="font-size:12.5px;color:var(--text);">${escapeHtml(m.feedback.chinese_feedback)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" id="copySummaryBtn">📋 複製學習報告</button>
+          <button class="btn btn-primary" data-close="summaryModal">完成</button>
+        </div>
+      `;
+
+      $("copySummaryBtn").addEventListener("click", () => {
+        const md = [
+          `# SpeakCraft 練習報告 — ${state.currentScenario.title}`,
+          `- 綜合分數：${overall}/100（流暢度 ${fAvg} / 文法 ${gAvg} / 道地度 ${nAvg}）`,
+          `- 對話輪數：${userMsgs.length} 輪（共 ${totalWords} 字）`,
+          "",
+          "## 道地句型升級紀錄",
+          ...userMsgs.map((m, i) => `${i + 1}. 原句：${m.en}\n   改寫：${m.feedback.better_version}\n   解析：${m.feedback.chinese_feedback}`)
+        ].join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md)
+            .then(() => showToast("📋 已複製 Markdown 學習報告！"))
+            .catch(() => fallbackCopyText(md));
+        } else {
+          fallbackCopyText(md);
+        }
+      });
+
+      openModal("summaryModal");
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋 已複製 Markdown 學習報告！");
+      } catch (_) {
+        showToast("無法自動複製，請手動選取內容");
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ===== API 設定 Modal ===== */
+    function openSettingsModal() {
+      $("groqKeyInput").value = state.groqKey;
+      $("groqModelSelect").value = state.groqModel;
+      $("apiTestResult").classList.add("hidden");
+      openModal("settingsModal");
+    }
+
+    async function testGroqConnection() {
+      const key = $("groqKeyInput").value.trim();
+      const model = $("groqModelSelect").value;
+      const box = $("apiTestResult");
+      box.style.background = "";
+      box.style.color = "";
+      if (!key) {
+        box.className = "inline-alert info";
+        box.textContent = "請先填入 Groq API Key 再測試連線。";
+        box.classList.remove("hidden");
+        return;
+      }
+      box.className = "inline-alert info";
+      box.textContent = `正在連線 Groq 測試模型 ${model}…`;
+      box.classList.remove("hidden");
+
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, max_tokens: 20, messages: [{ role: "user", content: "Say OK in 2 words." }] })
+        });
+        if (!res.ok) {
+          const e = await res.json().catch(() => ({}));
+          throw new Error(e?.error?.message || `HTTP ${res.status}`);
+        }
+        box.className = "inline-alert";
+        box.style.background = "var(--sage-light)";
+        box.style.color = "#245242";
+        box.textContent = `✅ 連線成功！${model} 與 Whisper 語音辨識皆可啟用，請按「儲存設定」。`;
+      } catch (err) {
+        box.className = "inline-alert error";
+        box.style.background = "";
+        box.style.color = "";
+        box.textContent = `❌ 連線失敗：${err.message}（請檢查 Key 是否正確）`;
+      }
+    }
+
+    function openModal(id) { $(id).classList.remove("hidden"); }
+    function closeModal(id) { $(id).classList.add("hidden"); }
+
+    /* ===== 事件綁定 ===== */
+    function initEvents() {
+      const goHome = () => {
+        cancelSpeech();
+        stopAllRecordings();
+        state.handsfree = false;
+        syncHandsfreeUI();
+        $("studioView").classList.add("hidden");
+        $("homeView").classList.remove("hidden");
+        updateModeUI();
+      };
+
+      $("brandHomeBtn").addEventListener("click", goHome);
+      $("brandHomeBtn").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); } });
+      $("backHomeBtn").addEventListener("click", goHome);
+      $("quickFreeTalkBtn").addEventListener("click", () => openScenario("freetalk"));
+      $("quickStartBtn").addEventListener("click", () => openScenario("cafe"));
+      $("heroApiBtn").addEventListener("click", openSettingsModal);
+      $("modeStatusBtn").addEventListener("click", openSettingsModal);
+      $("openSettingsBtn").addEventListener("click", openSettingsModal);
+      $("openGuideBtn").addEventListener("click", () => openModal("guideModal"));
+      $("openPhrasebookBtn").addEventListener("click", () => { renderPhrasebook(); openModal("phrasebookModal"); });
+      $("exportPhrasesBtn").addEventListener("click", exportPhrasebook);
+
+      $("restartScenarioBtn").addEventListener("click", () => {
+        if (state.currentScenario) openScenario(state.currentScenario.id, state.customTopic);
+      });
+
+      // 自由練習主題套用
+      const applyCustomTopic = () => {
+        const topic = $("customTopicInput").value.trim();
+        openScenario("freetalk", topic);
+        showToast(topic ? `已切換自由聊天主題：${topic}` : "已重設為隨意閒聊模式");
+      };
+      $("applyTopicBtn").addEventListener("click", applyCustomTopic);
+      $("customTopicInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); applyCustomTopic(); }
+      });
+      $("randomTopicBtn").addEventListener("click", () => {
+        const pick = RANDOM_FREE_TOPICS[Math.floor(Math.random() * RANDOM_FREE_TOPICS.length)];
+        $("customTopicInput").value = pick;
+        openScenario("freetalk", pick);
+        showToast("🎲 已套用隨機破冰話題！");
+      });
+      document.querySelectorAll(".topic-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const t = chip.dataset.topic;
+          $("customTopicInput").value = t;
+          openScenario("freetalk", t);
+        });
+      });
+
+      // 雙語音辨識引擎切換
+      $("sttEngineSelect").addEventListener("change", (e) => {
+        stopAllRecordings();
+        state.sttEngine = e.target.value;
+        if (state.sttEngine === "whisper") {
+          if (state.handsfree) {
+            state.handsfree = false;
+            syncHandsfreeUI();
+            showToast("Groq Whisper 採手動開始／停止錄音，已先關閉連續對講");
+          }
+          if (!state.groqKey) {
+            showStudioAlert("info", "你切換了 Groq Whisper 引擎，請點右上角「⚙️ AI 設定」填入 Groq API Key 即可啟用！");
+          } else {
+            showToast("⚡ 已切換至 Groq Whisper (whisper-large-v3-turbo)");
+          }
+        } else {
+          showToast("🌐 已切換至瀏覽器 Web Speech 即時辨識");
+        }
+        setRecordingUI(false);
+      });
+
+      // 免手動連續對講開關
+      $("handsfreeToggle").addEventListener("change", (e) => {
+        state.handsfree = e.target.checked;
+        if (state.handsfree && state.sttEngine === "whisper") {
+          state.sttEngine = "webspeech";
+          $("sttEngineSelect").value = "webspeech";
+          showToast("🔁 連續對講模式需偵測講話停頓，已自動切換為 Web Speech 引擎");
+        }
+        syncHandsfreeUI();
+        if (state.handsfree) {
+          showToast("🔁 免手動連續對講已開啟：按一下麥克風即可開始一問一答！");
+        }
+      });
+
+      $("micBtn").addEventListener("click", toggleMainRecording);
+      $("sendTextBtn").addEventListener("click", () => handleUserSubmit($("textInput").value, "text"));
+      $("textInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleUserSubmit($("textInput").value, "text");
+        }
+      });
+
+      $("toggleHintBtn").addEventListener("click", () => $("hintDrawer").classList.toggle("hidden"));
+      $("finishSummaryBtn").addEventListener("click", openSummaryModal);
+
+      $("testKeyBtn").addEventListener("click", testGroqConnection);
+      $("saveSettingsBtn").addEventListener("click", () => {
+        state.groqKey = $("groqKeyInput").value.trim();
+        state.groqModel = $("groqModelSelect").value;
+        if (state.groqKey) localStorage.setItem(STORAGE_KEYS.apiKey, state.groqKey);
+        else localStorage.removeItem(STORAGE_KEYS.apiKey);
+        localStorage.setItem(STORAGE_KEYS.model, state.groqModel);
+        updateModeUI();
+        closeModal("settingsModal");
+        showToast(state.groqKey ? "✅ 已啟用 Groq LLM 與 Whisper 語音辨識！" : "已切換為免 Key 離線體驗模式");
+      });
+      $("clearKeyBtn").addEventListener("click", () => {
+        $("groqKeyInput").value = "";
+        state.groqKey = "";
+        localStorage.removeItem(STORAGE_KEYS.apiKey);
+        updateModeUI();
+        closeModal("settingsModal");
+        showToast("🗑️ 已清除本機 API Key，切回離線模式");
+      });
+
+      document.addEventListener("click", (e) => {
+        const closeTarget = e.target.closest("[data-close]");
+        if (closeTarget) closeModal(closeTarget.dataset.close);
+        if (e.target.classList.contains("modal-backdrop")) e.target.classList.add("hidden");
+      });
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    renderScenarioGrid();
+    updateModeUI();
+    syncHandsfreeUI();
+    initEvents();
+  </script>
+</body>
+</html>
